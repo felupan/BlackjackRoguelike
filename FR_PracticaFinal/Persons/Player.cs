@@ -1,15 +1,35 @@
-﻿namespace FR_PracticaFinal.Persons;
+﻿using FR_PracticaFinal.Characters;
+using FR_PracticaFinal.Hands;
 
-public class Player : Person
+namespace FR_PracticaFinal.Persons;
+
+public class Player : Person, IPlayable
 {
-    public Player() : base() {}
+    public SpecialHand SpecialHand { get; private set; } = new();
+    public bool HasStand { get; private set; }
+    public bool HasShield { get; set; } = false;
+    public Character Character { get; private set; }
+    public event Action? OnPlayerStand;
 
+    public Player(Character character) : base()
+    {
+        Character = character;
+        Lives = character.InitialLives;
+    }
+    
     public override void Turn()
     {
-        // antes de elegir, puede usar si tiene una carta especial del mazo especial si no esta vacio
-        // mientras que el jugador no se plante:
-        // elegir si coger carta del mazo o plantarse
-        // comprobar si se ha pasado, si true insta bust, si no continue
-        // 
+        HasStand = false;
+    }
+
+    public void Hit(Deck deck)
+    {
+        Hand.AddCard(deck.TakeCard());
+    }
+
+    public void Stand()
+    {
+        HasStand = true;
+        OnPlayerStand?.Invoke();
     }
 }

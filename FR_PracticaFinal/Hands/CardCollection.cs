@@ -2,7 +2,7 @@
 
 public class CardCollection<T>
 {
-    public List<T> Cards = new List<T>();
+    public List<T> Cards { get; private set; } = new();
 
     protected int Count => Cards.Count;
     

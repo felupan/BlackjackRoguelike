@@ -18,4 +18,5 @@ public class Hand : CardCollection<NormalCard>
     }
     
     public Hand() : base(){}
+    
 }

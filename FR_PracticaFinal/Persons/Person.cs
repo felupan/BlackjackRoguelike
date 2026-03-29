@@ -2,7 +2,7 @@
 
 public abstract class Person
 {
-    public Hand PersonHand { get; private set; }
+    public Hand Hand { get; private set; }
     private int _lives = 4;
 
     public int Lives
@@ -15,10 +15,12 @@ public abstract class Person
             else _lives = value;
         }
     }
+    public int MaxLives { get; private set; }
     
     public Person()
     {
-        PersonHand = new Hand();
+        Hand = new Hand();
+        MaxLives = Lives;
     }
 
     public abstract void Turn();

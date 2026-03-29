@@ -3,10 +3,12 @@
 public abstract class EffectCard
 {
     public string CardName { get; init; }
+    public string Description { get; init; }
 
-    public EffectCard(string cardName)
+    public EffectCard(string cardName, string description)
     {
         CardName = cardName;
+        Description = description;
     }
 
     public abstract void ApplyEffect(Game game);

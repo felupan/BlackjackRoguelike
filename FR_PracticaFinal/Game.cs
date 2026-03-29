@@ -1,14 +1,25 @@
 ﻿using System.Numerics;
+using FR_PracticaFinal.Characters;
+using FR_PracticaFinal.Persons;
 using Raylib_cs;
 namespace FR_PracticaFinal;
 
 public class Game
 {
-    private const int ScreenWidth = 1280 ;
+    private const int ScreenWidth = 1280;
     private const int ScreenHeight = 720;
+    private Vector2 screenCenter = new Vector2((float)ScreenHeight / 2, (float)ScreenHeight / 2);
+    
     private Texture2D _spritesheet;
-    private Hand playerHand = new Hand();
-    private Deck _deck = new Deck(1);
+    
+    private Rectangle hitRect;
+    private Rectangle standRect;
+    public int BustLimit { get; set; }
+    public bool IsWaitingForDiscard { get; set; } = false;
+    public  Player Player { get; private set; }
+    public  Dealer Dealer { get; private set; }
+    public Character SelectedCharacter { get; private set; }
+    private readonly Deck deck = new Deck(1);
     public void Run()
     {
         Raylib.InitWindow(ScreenWidth, ScreenHeight, "Blackjack Roguelike");
@@ -29,7 +40,15 @@ public class Game
     private void Init()
     {
         //cosas iniciales
+        BustLimit = 21;
         _spritesheet = Raylib.LoadTexture("cards_spritesheet.png");
+        hitRect = new Rectangle(400, 100, 80, 30);
+        standRect = new Rectangle(200, 100, 80, 30);
+        SelectedCharacter = new FireCharacter();
+        Player = new Player(SelectedCharacter);
+        //subs eventos
+        Player.OnPlayerStand += ClearPlayerHand;
+        Console.WriteLine($"CenterX: {screenCenter.X}, CenterY: {screenCenter.Y}");
     }
 
     private void Update()
@@ -42,20 +61,11 @@ public class Game
         Raylib.BeginDrawing();
         //dibujar lo que sea
         Raylib.ClearBackground(Color.DarkGreen);
-        ShowHand(playerHand, new Vector2(300,300), 4);
-        Raylib.DrawText($"Value: {playerHand.TotalValue}", 300, 200, 20, Color.Black);
-        if (Button(new Rectangle(400, 100, 100, 100), "Hit"))
-        {
-            try
-            {
-                playerHand.AddCard(_deck.TakeCard());
-            }
-            catch (Exception e)
-            {
-                Console.WriteLine("New Shuffle");
-                throw;
-            }
-        }
+        ShowHand(Player.Hand, new Vector2(100,50), 4, 2.1f);
+        Raylib.DrawText($"Value: {Player.Hand.TotalValue}", (int)screenCenter.X, (int)screenCenter.Y, 20, Color.Black);
+        if (Button(hitRect, "Hit")) Player.Hit(deck);
+        if (Button(standRect, "Stand")) Player.Stand();
+        
         
         Raylib.EndDrawing();
     }
@@ -73,7 +83,7 @@ public class Game
         Raylib.DrawTexturePro(_spritesheet, sourceRect, destRect, Vector2.Zero, 0f, Color.White);
     }
 
-    private void ShowHand(Hand normalHand, Vector2 pos, int horizontalCardLimit)
+    private void ShowHand(Hand normalHand, Vector2 pos, int horizontalCardLimit, float scale = 1f)
     {
         float offsetX = 36f;
         float offsetY = 60f;
@@ -82,7 +92,7 @@ public class Game
         int limitCounter = 0;
         foreach (var card in normalHand.Cards)
         {
-            ShowCard(card, new Vector2(pos.X + (offsetX * counterX), pos.Y + (offsetY * counterY)), 2.1f);
+            ShowCard(card, new Vector2(pos.X + (offsetX * counterX), pos.Y + (offsetY * counterY)), scale);
             
             if (limitCounter < horizontalCardLimit - 1)
             {
@@ -100,14 +110,21 @@ public class Game
 
     private bool Button(Rectangle rect, string label)
     {
+        int fontSize = 20;
+        int textWidth = Raylib.MeasureText(label, fontSize);
         Vector2 mousePos = Raylib.GetMousePosition();
         bool isHovered = Raylib.CheckCollisionPointRec(mousePos, rect);
         bool isClicked = isHovered && Raylib.IsMouseButtonPressed(MouseButton.Left);
-
+        
         Color color = isHovered ? Color.LightGray : Color.White;
         Raylib.DrawRectangleRec(rect, color);
-        Raylib.DrawText(label, (int)rect.X + 10, (int)rect.Y + 10, 20, Color.Black);
+        Raylib.DrawText(label, ((int)rect.Width / 2)  + (int)rect.X - (textWidth / 2) , ((int)rect.Height / 2) + (int)rect.Y - (fontSize / 2), fontSize, Color.Black);
 
         return isClicked;
+    }
+
+    private void ClearPlayerHand()
+    {
+        Player.Hand.Cards.Clear();
     }
 }

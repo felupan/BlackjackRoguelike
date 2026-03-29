@@ -38,20 +38,25 @@ public class Deck
             }
 
             // Fisher-Yates shuffle
-            int n = temporalDeck.Count;
-            while (n > 1)
-            {
-                n--;
-                int k = rng.Next(n + 1);
-                NormalCard value = temporalDeck[k];
-                temporalDeck[k] = temporalDeck[n];
-                temporalDeck[n] = value;
-            }
-            
+            ShuffleList(temporalDeck);
+
             foreach (var card in temporalDeck)
             {
                 GameDeck.Push(card);
             }
+        }
+    }
+
+    private void ShuffleList(List<NormalCard> temporalDeck)
+    {
+        int n = temporalDeck.Count;
+        while (n > 1)
+        {
+            n--;
+            int k = rng.Next(n + 1);
+            NormalCard value = temporalDeck[k];
+            temporalDeck[k] = temporalDeck[n];
+            temporalDeck[n] = value;
         }
     }
 
@@ -63,8 +68,9 @@ public class Deck
         }
         catch (Exception e)
         {
-            Console.WriteLine(e);
-            throw;
+            // empty. generate new deck (shuffle)
+            GenerateDeck(NumberOfDecks);
+            return GameDeck.Pop();
         }
     }
 }
