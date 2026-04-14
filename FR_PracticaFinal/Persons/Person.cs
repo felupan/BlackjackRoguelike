@@ -16,11 +16,13 @@ public abstract class Person
         }
     }
     public int MaxLives { get; private set; }
+    public bool HasStand { get; protected set; }
     
     public Person()
     {
         Hand = new Hand();
         MaxLives = Lives;
+        HasStand = false;
     }
 
     public abstract void Turn();
@@ -30,8 +32,15 @@ public abstract class Person
         Lives += amount;
     }
 
-    public void RemoveLives(int amount = 1)
+    public bool RemoveLives(int amount = 1)
     {
         Lives -= amount;
+        if (Lives <= 0) return true;
+        return false;
+    }
+
+    public void ClearHand()
+    {
+        Hand.Cards.Clear();
     }
 }

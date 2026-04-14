@@ -1,4 +1,6 @@
-﻿namespace FR_PracticaFinal;
+﻿using FR_PracticaFinal.Interfaces;
+
+namespace FR_PracticaFinal;
 
 public abstract class EffectCard
 {
@@ -11,5 +13,5 @@ public abstract class EffectCard
         Description = description;
     }
 
-    public abstract void ApplyEffect(Game game);
+    public abstract void ApplyEffect(Game scene);
 }

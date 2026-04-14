@@ -4,4 +4,5 @@ public interface IScene
 {
     public void Update();
     public void Draw();
+    public void Init();
 }

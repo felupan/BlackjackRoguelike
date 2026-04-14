@@ -1,4 +1,6 @@
-﻿namespace FR_PracticaFinal.Cards.EffectCards;
+﻿using FR_PracticaFinal.Interfaces;
+
+namespace FR_PracticaFinal.Cards.EffectCards;
 
 public class LimitCard : EffectCard
 {

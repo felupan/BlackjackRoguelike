@@ -6,7 +6,6 @@ namespace FR_PracticaFinal.Persons;
 public class Player : Person, IPlayable
 {
     public SpecialHand SpecialHand { get; private set; } = new();
-    public bool HasStand { get; private set; }
     public bool HasShield { get; set; } = false;
     public Character Character { get; private set; }
     public event Action? OnPlayerStand;

@@ -1,8 +1,11 @@
-﻿namespace FR_PracticaFinal.Persons;
+﻿using FR_PracticaFinal.Scenes;
+
+namespace FR_PracticaFinal.Persons;
 
 public class Dealer : Person
 {
     public bool RevealHiddenCard { get; set; } = false;
+    
     public int StandLimit { get; protected set; }
     private int _bustLimit;
 
@@ -16,8 +19,8 @@ public class Dealer : Person
         }
     }
 
-    public event Action OnDealerStand;
-    public event Action OnDealerBust;
+    public event Action<BoardScene.BoardState> OnDealerStand;
+    public event Action<BoardScene.BoardState> OnDealerBust;
     private Deck _deck;
 
     public Dealer(Deck deck) : base()
@@ -29,19 +32,18 @@ public class Dealer : Person
     
     public override void Turn()
     {
-        while (Hand.TotalValue < StandLimit)
+        HasStand = false;
+        if (Hand.TotalValue < StandLimit)
         {
             Hand.AddCard(_deck.TakeCard());
+            UIManager.Instance.PlayCardSound();
         }
-    
-        if (Hand.TotalValue > BustLimit) 
-            OnDealerBust?.Invoke();
-        else 
-            OnDealerStand?.Invoke();
-    }
-
-    private void AddDealerCard(Deck deck)
-    {
-        Hand.AddCard(deck.TakeCard());
+        else if (Hand.TotalValue > BustLimit) 
+            OnDealerBust?.Invoke(BoardScene.BoardState.Resolution);
+        else
+        {
+            HasStand = true;
+            OnDealerStand?.Invoke(BoardScene.BoardState.Resolution);
+        }
     }
 }

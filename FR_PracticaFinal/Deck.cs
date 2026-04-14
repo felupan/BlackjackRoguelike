@@ -16,7 +16,8 @@ public class Deck
         }
     }
     public int Count => GameDeck.Count;
-    private Random rng = new Random(); 
+    private Random rng = new Random();
+    public event Action OnDeckEmpty;
 
     public Deck(int numberOfDecks)
     {
@@ -69,6 +70,7 @@ public class Deck
         catch (Exception e)
         {
             // empty. generate new deck (shuffle)
+            OnDeckEmpty?.Invoke();
             GenerateDeck(NumberOfDecks);
             return GameDeck.Pop();
         }

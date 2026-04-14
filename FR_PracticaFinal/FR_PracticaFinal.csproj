@@ -18,6 +18,13 @@
       <None Update="back_card_sprite.png">
         <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
       </None>
+      <None Update="card_deal.ogg">
+        <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+      </None>
+    </ItemGroup>
+
+    <ItemGroup>
+      <Folder Include="SFX\" />
     </ItemGroup>
 
 </Project>
