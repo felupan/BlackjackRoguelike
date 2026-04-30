@@ -9,6 +9,8 @@ public class Player : Person, IPlayable
     public bool HasShield { get; set; } = false;
     public Character Character { get; private set; }
     public event Action? OnPlayerStand;
+    public event Action OnPlayerBust;
+    public event Action<Player> OnPlayerBlackjack;
 
     public Player(Character character) : base()
     {
@@ -24,11 +26,27 @@ public class Player : Person, IPlayable
     public void Hit(Deck deck)
     {
         Hand.AddCard(deck.TakeCard());
+        if (Hand.TotalValue > Game.Instance.BustLimit)
+        {
+            OnPlayerBust?.Invoke();
+        }
     }
 
     public void Stand()
     {
         HasStand = true;
         OnPlayerStand?.Invoke();
+    }
+
+    public bool CheckBlackjack()
+    {
+        if (Hand.TotalValue == 21 && Hand.Cards.Count == 2)
+        {
+            Stand();
+            Console.WriteLine("Tengo blackjack!");
+            OnPlayerBlackjack?.Invoke(this);
+            return true;
+        }
+        return false;
     }
 }

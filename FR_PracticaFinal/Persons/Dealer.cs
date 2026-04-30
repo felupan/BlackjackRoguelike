@@ -1,4 +1,6 @@
-﻿using FR_PracticaFinal.Scenes;
+﻿using FR_PracticaFinal.BattleStates;
+using FR_PracticaFinal.Interfaces;
+using FR_PracticaFinal.Scenes;
 
 namespace FR_PracticaFinal.Persons;
 
@@ -14,18 +16,16 @@ public class Dealer : Person
         get => _bustLimit;
         set
         {
-            if (value >= 0 && value <= 30) _bustLimit = value;
+            if (value is >= 0 and <= 30) _bustLimit = value;
             else _bustLimit = 21;
         }
     }
 
-    public event Action<BoardScene.BoardState> OnDealerStand;
-    public event Action<BoardScene.BoardState> OnDealerBust;
-    private Deck _deck;
+    public event Action OnDealerStand;
+    public event Action OnDealerBust;
 
-    public Dealer(Deck deck) : base()
+    public Dealer() : base()
     {
-        _deck = deck;
         StandLimit = 17;
         BustLimit = 21;
     }
@@ -35,15 +35,15 @@ public class Dealer : Person
         HasStand = false;
         if (Hand.TotalValue < StandLimit)
         {
-            Hand.AddCard(_deck.TakeCard());
-            UIManager.Instance.PlayCardSound();
+            Hand.AddCard(Game.Instance.Deck.TakeCard());
+            AudioManager.Instance.PlayCardSound();
         }
         else if (Hand.TotalValue > BustLimit) 
-            OnDealerBust?.Invoke(BoardScene.BoardState.Resolution);
+            OnDealerBust?.Invoke();
         else
         {
             HasStand = true;
-            OnDealerStand?.Invoke(BoardScene.BoardState.Resolution);
+            OnDealerStand?.Invoke();
         }
     }
 }

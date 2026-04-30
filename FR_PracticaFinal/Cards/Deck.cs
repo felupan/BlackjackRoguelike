@@ -4,10 +4,11 @@ namespace FR_PracticaFinal;
 
 public class Deck
 {
-    public Stack<NormalCard> GameDeck = new Stack<NormalCard>();
+    private Stack<NormalCard> GameDeck = new Stack<NormalCard>();
+    private List<NormalCard> discardPile = new List<NormalCard>();
 
     private int _numberOfDecks;
-    public int NumberOfDecks
+    private int NumberOfDecks
     {
         get => _numberOfDecks;
         init
@@ -61,18 +62,28 @@ public class Deck
         }
     }
 
+    private void Reshuffle()
+    {
+        ShuffleList(discardPile);
+        foreach (NormalCard card in discardPile)
+        {
+            GameDeck.Push(card);
+        }
+        discardPile.Clear();
+    }
+
     public NormalCard TakeCard()
     {
-        try
+        if (GameDeck.Count == 0)
         {
-            return GameDeck.Pop();
+            if (discardPile.Count == 0)
+                throw new Exception("No cards available.");
+            
+            Reshuffle();
         }
-        catch (Exception e)
-        {
-            // empty. generate new deck (shuffle)
-            OnDeckEmpty?.Invoke();
-            GenerateDeck(NumberOfDecks);
-            return GameDeck.Pop();
-        }
+
+        NormalCard returnCard = GameDeck.Pop();
+        discardPile.Add(returnCard);
+        return returnCard;
     }
 }

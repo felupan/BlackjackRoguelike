@@ -1,9 +1,11 @@
-﻿namespace FR_PracticaFinal.Cards.EffectCards;
+﻿using FR_PracticaFinal.Enums;
+
+namespace FR_PracticaFinal.Cards.EffectCards;
 
 public class ShieldCard : EffectCard
 {
-    private static string desc = "Gain a shield that protects you from a bust this round";
-    public ShieldCard() : base("Shield", desc) {}
+    private static string desc = "Gain a shield that\nprotects you from a bust\nthis round";
+    public ShieldCard() : base("Shield", desc, EffectCardsType.Shield) {}
     
     public override void ApplyEffect(Game game)
     {

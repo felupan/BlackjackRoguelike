@@ -21,5 +21,6 @@ public class CardCollection<T>
     public void RemoveCard(T card)
     {
         if (!Cards.Remove(card)) Console.WriteLine("Cannot remove: Card not found");
+        else Cards.Remove(card);
     }
 }
