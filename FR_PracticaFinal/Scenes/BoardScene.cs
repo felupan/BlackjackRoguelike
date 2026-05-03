@@ -14,6 +14,7 @@ public class BoardScene : IScene
     public Player Player { get; private set; }
     public Dealer Dealer { get; private set; }
     public Deck Deck { get; private set; }
+    public event Action<IBattleState> OnStateChange;
 
     public BoardScene(Player player, Dealer dealer)
     {
@@ -41,6 +42,7 @@ public class BoardScene : IScene
         CurrentState?.Exit(this);
         CurrentState = newState;
         CurrentState.Enter(this);
+        OnStateChange?.Invoke(newState);
     }
     
     public void Update()

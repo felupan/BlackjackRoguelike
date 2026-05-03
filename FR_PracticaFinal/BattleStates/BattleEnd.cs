@@ -36,7 +36,7 @@ public class BattleEnd : IBattleState
                 _deadPerson = null;
                 
                 // cambiar dealer
-                Game.Instance.SetScene(new BoardScene(new Player(Game.Instance.SelectedCharacter),new Dealer()));
+                Game.Instance.SetScene(new BoardScene(ctx.Player,new Dealer()));
             }
         }
     }

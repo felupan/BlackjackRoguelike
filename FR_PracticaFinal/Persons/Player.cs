@@ -30,6 +30,11 @@ public class Player : Person, IPlayable
         {
             OnPlayerBust?.Invoke();
         }
+
+        if (Hand.TotalValue == Game.Instance.BustLimit && Hand.Cards.Count > 2)
+        {
+            Stand();
+        }
     }
 
     public void Stand()
@@ -42,9 +47,8 @@ public class Player : Person, IPlayable
     {
         if (Hand.TotalValue == 21 && Hand.Cards.Count == 2)
         {
-            Stand();
-            Console.WriteLine("Tengo blackjack!");
             OnPlayerBlackjack?.Invoke(this);
+            Stand();
             return true;
         }
         return false;

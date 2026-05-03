@@ -16,5 +16,5 @@ public abstract class EffectCard
         Type = type;
     }
 
-    public abstract void ApplyEffect(Game scene);
+    public abstract void ApplyEffect();
 }

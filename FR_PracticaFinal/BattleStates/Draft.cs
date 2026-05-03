@@ -53,9 +53,9 @@ public class Draft : IBattleState
         ctx.CurrentDrawState.OnEffectCardSelectedDraft += GetSelectedCard;
     }
 
-    private void GetSelectedCard(EffectCardsType type)
+    private void GetSelectedCard(EffectCard card)
     {
-        selectedCard = EffectCardsFactory.Create(type);
+        selectedCard = card;
         _cardSelected = true;
     }
     

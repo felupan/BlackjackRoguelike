@@ -7,8 +7,8 @@ public class CurseCard : EffectCard
     private static string desc = "Add 3 points to\nthe dealer's hand";
     public CurseCard() : base("Curse", desc, EffectCardsType.Curse) {}
     
-    public override void ApplyEffect(Game game)
+    public override void ApplyEffect()
     {
-        game.Dealer.Hand.AddCard(new CurseNormalCard(Card.Ranks.Three));
+        Game.Instance.Dealer.Hand.AddCard(new CurseNormalCard(Card.Ranks.Three));
     }
 }

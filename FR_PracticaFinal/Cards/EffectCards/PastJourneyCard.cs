@@ -7,9 +7,9 @@ public class PastJourneyCard : EffectCard
     private static string desc = "Add a copy of your\nfirst card to your hand";
     public PastJourneyCard() : base("Past Journey", desc, EffectCardsType.PastJourney) {}
 
-    public override void ApplyEffect(Game game)
+    public override void ApplyEffect()
     {
-        NormalCard cardToAdd = game.Player.Hand.Cards[0];
-        game.Player.Hand.AddCard(new NormalCard(cardToAdd.Rank, cardToAdd.Suit));
+        NormalCard cardToAdd = Game.Instance.Player.Hand.Cards[0];
+        Game.Instance.Player.Hand.AddCard(new NormalCard(cardToAdd.Rank, cardToAdd.Suit));
     }
 }

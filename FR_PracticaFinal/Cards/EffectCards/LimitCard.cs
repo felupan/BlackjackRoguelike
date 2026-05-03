@@ -8,8 +8,8 @@ public class LimitCard : EffectCard
     private static string desc = "Add 4 points to\nthe limit this round";
     public LimitCard() : base("Beyond Limits", desc, EffectCardsType.Limit) {}
     
-    public override void ApplyEffect(Game game)
+    public override void ApplyEffect()
     {
-        game.BustLimit += 4;
+        Game.Instance.BustLimit += 4;
     }
 }

@@ -23,10 +23,7 @@ public class PlayerTurn : IBattleState
         }
 
         _onBust = () => ctx.SetState(new Resolution());
-        _onBlackjack = (player) =>
-        {
-            ctx.SetState(new DealerTurn());
-        };
+        _onBlackjack = (player) => ctx.SetState(new DealerTurn());
         
         boardUI.OnPlayerHitClick += PlayerHit;
         boardUI.OnPlayerStandClick += PlayerStand;

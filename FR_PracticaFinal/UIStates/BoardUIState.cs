@@ -16,12 +16,22 @@ public class BoardUIState : IUIState
     private Texture2D _spritesheet;
     private Texture2D _effectCardsSheet;
     private Texture2D _backCard;
+    private Texture2D _specialHandHolder;
 
     private Dictionary<int, float> _effectCardsScale = new Dictionary<int, float>();
     private List<EffectCard> _draftCards = new List<EffectCard>();
+    private Draft _currentDraft;
     
+    private EffectCard? _hoveredCard;
+    private Vector2 _hoveredCardPos;
+    
+    private EffectCard _selectedCard;
+    private Vector2 _selectedCardPos;
+    
+    private bool _selectingCardToDiscard = false;
+
     public event Action<BoardScene> OnPlayerHitClick, OnPlayerStandClick;
-    public event Action<EffectCardsType> OnEffectCardSelectedDraft;
+    public event Action<EffectCard> OnEffectCardSelectedDraft;
     
     public void Enter(IScene scene)
     {
@@ -32,7 +42,8 @@ public class BoardUIState : IUIState
 
         if (boardScene.CurrentState is Draft draft)
         {
-            draft.OnDraft += OnDraftingEnter;
+            _currentDraft = draft;
+            _currentDraft.OnDraft += OnDraftingEnter;
         }
         
         HitRect = new Rectangle(Raylib.GetScreenWidth() / 2f + 400f, 450, 80, 30);
@@ -40,9 +51,19 @@ public class BoardUIState : IUIState
         _spritesheet = Raylib.LoadTexture("cards_spritesheet.png");
         _backCard = Raylib.LoadTexture("back_card_sprite.png");
         _effectCardsSheet = Raylib.LoadTexture("effectCards.png");
-        
+        _specialHandHolder = Raylib.LoadTexture("specialHandHolder.png");
+        boardScene.OnStateChange += OnStateChange;
+        DiscardCard.OnDiscardCardActivated += () => _selectingCardToDiscard = true;
     }
-    
+
+    private void OnStateChange(IBattleState state)
+    {
+        if (state is not Draft draft) return;
+        _currentDraft.OnDraft -= OnDraftingEnter;
+        _currentDraft = draft;
+        _currentDraft.OnDraft += OnDraftingEnter;
+    }
+
     public void Draw(IScene scene)
     {
         if (scene is not BoardScene boardScene)
@@ -55,10 +76,19 @@ public class BoardUIState : IUIState
         DrawButton(HitRect, "HIT");
         DrawButton(StandRect, "STAND");
         DrawDeck(new Vector2(900, 150), 0.1f, boardScene.Deck,1.5f);
+        DrawSpecialHand(new Vector2(100, 100), boardScene.Player.SpecialHand, 1.5f);
+        if (_hoveredCard != null)
+        {
+            DrawCardTooltip(_hoveredCard, _hoveredCardPos, 1.5f);
+        }
+        if (_selectedCard != null)
+        {
+            DrawCardOptions(boardScene);
+        }
         
-        Raylib.DrawText($"Player Lives: {boardScene.Player.Lives}", 100, 600, 30, Color.Black);
-        Raylib.DrawText($"Current State: {boardScene.CurrentState}", 10, 100, 10, Color.Black);
-        Raylib.DrawText($"Dealer Lives: {boardScene.Dealer.Lives}", 100, 200, 30, Color.Black);
+        Raylib.DrawText($"Player Lives: {boardScene.Player.Lives}", 500, 650, 30, Color.Black);
+        //Raylib.DrawText($"Current State: {boardScene.CurrentState}", 400, 100, 10, Color.Black);
+        Raylib.DrawText($"Dealer Lives: {boardScene.Dealer.Lives}", 500, 200, 30, Color.Black);
         Raylib.DrawText($"Total Value: {boardScene.Player.Hand.TotalValue}", 630, 600, 20, Color.Black);
         if (!boardScene.Dealer.RevealHiddenCard && boardScene.Dealer.Hand.Cards.Count != 0)
         {
@@ -172,12 +202,14 @@ public class BoardUIState : IUIState
     
     private void OnDraftingEnter(List<EffectCardsType> cardTypes)
     {
+        Console.WriteLine("He entrado al draft en el UI, esta es la lista ");
         _draftCards.Clear();
         _effectCardsScale.Clear();
         for (int i = 0; i < cardTypes.Count; i++)
         {
             _draftCards.Add(EffectCardsFactory.Create(cardTypes[i]));
             _effectCardsScale[i] = 3f;
+            Console.WriteLine(cardTypes[i]);
         }
     }
 
@@ -191,7 +223,8 @@ public class BoardUIState : IUIState
         {
             EffectCard card = _draftCards[i];
             float posX = centerX + (i - 1) * spacing;
-            DrawEffectCard(card.Type, new Vector2(posX, Raylib.GetScreenHeight() / 2f), _effectCardsScale[i]);
+            float posY = Raylib.GetScreenHeight() / 2f;
+            DrawEffectCard(card.Type, new Vector2(posX, posY), _effectCardsScale[i]);
             
             string cardName = card.CardName;
             int nameFontSize = 40;
@@ -207,6 +240,8 @@ public class BoardUIState : IUIState
                 int cardDescWidth = Raylib.MeasureText(lines[j], descFontSize);
                 DrawTextWithOutline(lines[j], (int)posX - cardDescWidth / 2, 500 + j * descFontSize, descFontSize, 2,Color.Black, Color.White);
             }
+            
+            CheckPlayerEffectCardSelection(card, new Vector2(posX, posY), _effectCardsScale[i]);
         }
     }
 
@@ -219,14 +254,115 @@ public class BoardUIState : IUIState
         Raylib.DrawText(text, x, y, fontSize, textColor);
     }
 
-    private void CheckPlayerEffectCardSelection()
+    private void CheckPlayerEffectCardSelection(EffectCard card, Vector2 pos, float scale)
     {
+        if (!Raylib.IsMouseButtonPressed(MouseButton.Left)) return;
+        Vector2 mousePos = Raylib.GetMousePosition();
         
+        Rectangle rect = new Rectangle(pos.X - (56 * scale) / 2f, pos.Y - (80 * scale) / 2f, 56 * scale, 80 * scale);
+        if (Raylib.CheckCollisionPointRec(mousePos, rect))
+        {
+            OnEffectCardSelectedDraft?.Invoke(card);
+        }
     }
     
     private void DrawSpecialHand(Vector2 pos, SpecialHand hand, float scale = 1f)
     {
+        // Special Hand Holder tiene 100px de ancho y 400px de largo
+        // Cada carta tiene 80px de largo
+        // Dejamos un espacio de 20px entre carta y carta
+        Vector2 mousePos = Raylib.GetMousePosition();
+        bool anyHovered = false;
+        Rectangle source = new Rectangle(0,0, 100, 400);
+        Rectangle dest = new Rectangle(pos.X, pos.Y, 100 * scale, 400 * scale);
+        Raylib.DrawTexturePro(_specialHandHolder, source, dest, Vector2.Zero, 0f, Color.White);
+        float centerX = pos.X + (100 * scale / 2f);
+        for (int i = 0; i < hand.Cards.Count; i++)
+        {
+            float centerY = pos.Y + (20 * scale) + 40 + (100 * scale * i);
+            Rectangle cardRect = new Rectangle(centerX - (56 * scale / 2f), centerY - (80 * scale / 2f), 56 * scale, 80 * scale);
+            DrawEffectCard(hand.Cards[i].Type, new Vector2(centerX, centerY), scale);
+            
+            bool isHovered = Raylib.CheckCollisionPointRec(mousePos, cardRect);
+
+            if (isHovered)
+            {
+                _hoveredCard = hand.Cards[i];
+                _hoveredCardPos = new Vector2(centerX, centerY);
+                anyHovered = true;
+
+                if (Raylib.IsMouseButtonPressed(MouseButton.Left))
+                {
+                    _selectedCard = hand.Cards[i];
+                    _selectedCardPos = new Vector2(centerX, centerY);
+                }
+            }
+        }
+
+        if (!anyHovered) _hoveredCard = null;
+    }
+    
+    private void DrawCardOptions(BoardScene boardScene)
+    {
+        Rectangle useRect = new Rectangle(_selectedCardPos.X + 60, _selectedCardPos.Y - 30, 60, 25);
+        Rectangle discardRect = new Rectangle(_selectedCardPos.X + 60, _selectedCardPos.Y + 10, 60, 25);
+    
+        DrawButton(useRect, "USE");
+        DrawButton(discardRect, "DISCARD");
+    
+        if (!Raylib.IsMouseButtonPressed(MouseButton.Left)) return;
+        Vector2 mousePos = Raylib.GetMousePosition();
+    
+        if (Raylib.CheckCollisionPointRec(mousePos, useRect))
+        {
+            if (boardScene.CurrentState is PlayerTurn)
+            {
+                _selectedCard.ApplyEffect();
+                boardScene.Player.SpecialHand.UseCard(_selectedCard);
+                _selectedCard = null;   
+            }
+        }
+    
+        if (Raylib.CheckCollisionPointRec(mousePos, discardRect))
+        {
+            boardScene.Player.SpecialHand.RemoveCard(_selectedCard);
+            _selectedCard = null;
+        }
+    }
+
+    private void DrawCardTooltip(EffectCard card, Vector2 pos, float scale)
+    {
+        string[] lines = card.Description.Split('\n');
+        int descFontSize = 18;
+        int nameFontSize = 25;
+        int maxWidth = 0;
+        int padding = 10;
+        foreach (string line in lines)
+        {
+            int measureText = Raylib.MeasureText(line, descFontSize);
+            if (measureText > maxWidth) maxWidth = measureText;
+        }
+
+        int nameWidth = Raylib.MeasureText(card.CardName, nameFontSize);
+        int rectWidth = Math.Max(maxWidth, nameWidth) + padding;
+        int lineHeight = descFontSize + padding;
+        int rectHeight = lines.Length * lineHeight + nameFontSize + padding;
+
+        float posX = pos.X + 60 * scale;
+        float centerY = pos.Y - rectHeight / 2f;
+        float centerX = posX + (rectWidth * scale) /2f;
+
+        Rectangle rect = new Rectangle(posX, centerY, rectWidth * scale, rectHeight);
+        Raylib.DrawRectanglePro(rect, Vector2.Zero, 0f, Color.Orange);
         
+        DrawTextWithOutline(card.CardName, (int)centerX - nameWidth / 2, (int)centerY + padding, nameFontSize, 2, Color.Black,Color.White);
+        //Raylib.DrawText(card.CardName, (int)centerX - nameWidth / 2, (int)centerY + padding, nameFontSize, Color.Black);
+        
+        for (int i = 0; i < lines.Length; i++)
+        {
+            DrawTextWithOutline(lines[i], (int)centerX - Raylib.MeasureText(lines[i], descFontSize) / 2, (int)centerY + nameFontSize + padding + i * lineHeight, descFontSize, 1,Color.Black, Color.White);
+            //Raylib.DrawText(lines[i], (int)centerX - Raylib.MeasureText(lines[i], descFontSize) / 2, (int)centerY + nameFontSize + padding + i * lineHeight, descFontSize, Color.Black);
+        }
     }
     
     private void DrawEffectCard(EffectCardsType card, Vector2 pos, float scale)
@@ -245,13 +381,9 @@ public class BoardUIState : IUIState
         Raylib.UnloadTexture(_spritesheet);
         Raylib.UnloadTexture(_backCard);
         Raylib.UnloadTexture(_effectCardsSheet);
-
-        if (scene is not BoardScene boardScene) return;
+        Raylib.UnloadTexture(_specialHandHolder);
         
-        if (boardScene.CurrentState is Draft draft)
-        {
-            draft.OnDraft -= OnDraftingEnter;
-        }
+        _currentDraft.OnDraft -= OnDraftingEnter;
 
     }
 }

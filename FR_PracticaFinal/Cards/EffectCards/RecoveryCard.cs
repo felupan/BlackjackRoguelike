@@ -7,9 +7,9 @@ public class RecoveryCard : EffectCard
     private static string desc = "Recover 1 health point";
     public RecoveryCard() : base("Recovery", desc, EffectCardsType.Recovery) {}
     
-    public override void ApplyEffect(Game game)
+    public override void ApplyEffect()
     {
-        if (game.Player.Lives == game.Player.MaxLives) return;
-        game.Player.Lives += 1;
+        if (Game.Instance.Player.Lives == Game.Instance.Player.MaxLives) return;
+        Game.Instance.Player.Lives += 1;
     }
 }
