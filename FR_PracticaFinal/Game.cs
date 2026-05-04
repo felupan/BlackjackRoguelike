@@ -12,9 +12,9 @@ public class Game
     public const int ScreenHeight = 720;
     private Vector2 screenCenter = new Vector2((float)ScreenWidth / 2, (float)ScreenHeight / 2);
     
-    private IScene _currentScene;
-    private void Update() => _currentScene.Update();
-    private void Draw() => _currentScene.Draw();
+    public IScene CurrentScene { get; private set; }
+    private void Update() => CurrentScene.Update();
+    private void Draw() => CurrentScene.Draw();
     
     public int BustLimit { get; set; }
     public bool IsWaitingForDiscard { get; set; } = false;
@@ -58,8 +58,8 @@ public class Game
         Dealer = new Dealer();
         
         //_currentScene = new BoardScene(Player, Dealer);
-        _currentScene = new BoardScene(Player,Dealer);
-        _currentScene.Enter();
+        CurrentScene = new BoardScene(Player,Dealer);
+        CurrentScene.Enter();
         //subs eventos
         Console.WriteLine($"CenterX: {screenCenter.X}, CenterY: {screenCenter.Y}");
     }
@@ -73,8 +73,8 @@ public class Game
 
     public void SetScene(IScene newScene)
     {
-        _currentScene.Exit();
-        _currentScene = newScene;
-        _currentScene.Enter();
+        CurrentScene.Exit();
+        CurrentScene = newScene;
+        CurrentScene.Enter();
     }
 }

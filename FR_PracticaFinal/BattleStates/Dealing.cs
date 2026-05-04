@@ -38,7 +38,7 @@ public class Dealing : IBattleState
 
     public void Enter(BoardScene ctx)
     {
-        
+        ctx.Player.HasShield = false;
     }
 
     public void Exit(BoardScene ctx)

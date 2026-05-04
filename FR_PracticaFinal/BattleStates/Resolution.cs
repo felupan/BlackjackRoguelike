@@ -21,10 +21,15 @@ public class Resolution : IBattleState
     public void Update(BoardScene ctx)
     {
         if (!ctx.Dealer.RevealHiddenCard) ctx.Dealer.RevealHiddenCard = true;
-
+        
         if (!ctx.Player.HasStand)
         {
             //dealer won
+            if (ctx.Player.HasShield)
+            {
+                ctx.SetState(new Draft());
+                return;
+            }
             if (CheckPlayerDeath(ctx.Player, ctx)) return;
             ctx.SetState(new Draft());
             return;
@@ -46,6 +51,11 @@ public class Resolution : IBattleState
         else if (ctx.Player.Hand.TotalValue < ctx.Dealer.Hand.TotalValue)
         {
             // comprobar si muere
+            if (ctx.Player.HasShield)
+            {
+                ctx.SetState(new Draft());
+                return;
+            }
             if (CheckPlayerDeath(ctx.Player, ctx)) return;
         }
         // empate

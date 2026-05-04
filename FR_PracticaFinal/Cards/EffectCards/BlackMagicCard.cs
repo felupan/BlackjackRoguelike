@@ -1,4 +1,5 @@
 ﻿using FR_PracticaFinal.Enums;
+using FR_PracticaFinal.Scenes;
 
 namespace FR_PracticaFinal.Cards.EffectCards;
 
@@ -9,7 +10,8 @@ public class BlackMagicCard : EffectCard
     
     public override void ApplyEffect()
     {
-        NormalCard cardToAdd = Game.Instance.Dealer.Hand.Cards[^1];
-        Game.Instance.Player.Hand.AddCard(new NormalCard(cardToAdd.Rank, cardToAdd.Suit));
+        if (Game.Instance.CurrentScene is not BoardScene boardScene) return;
+        NormalCard lastCard = boardScene.Dealer.Hand.Cards[^1];
+        boardScene.Player.Hand.AddCard(lastCard);
     }
 }

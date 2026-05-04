@@ -35,7 +35,8 @@ public class BattleEnd : IBattleState
                 // resetear para siguiente dealer
                 _deadPerson = null;
                 
-                // cambiar dealer
+                // cambiar dealer y reiniciar vidas al player
+                ctx.Player.Lives = ctx.Player.MaxLives;
                 Game.Instance.SetScene(new BoardScene(ctx.Player,new Dealer()));
             }
         }

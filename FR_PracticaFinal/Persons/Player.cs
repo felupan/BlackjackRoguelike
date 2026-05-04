@@ -10,7 +10,7 @@ public class Player : Person, IPlayable
     public Character Character { get; private set; }
     public event Action? OnPlayerStand;
     public event Action OnPlayerBust;
-    public event Action<Player> OnPlayerBlackjack;
+    public event Action OnPlayerBlackjack;
 
     public Player(Character character) : base()
     {
@@ -47,7 +47,7 @@ public class Player : Person, IPlayable
     {
         if (Hand.TotalValue == 21 && Hand.Cards.Count == 2)
         {
-            OnPlayerBlackjack?.Invoke(this);
+            OnPlayerBlackjack?.Invoke();
             Stand();
             return true;
         }

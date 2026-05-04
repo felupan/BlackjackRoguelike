@@ -4,6 +4,7 @@ using FR_PracticaFinal.Cards.EffectCards;
 using FR_PracticaFinal.Enums;
 using FR_PracticaFinal.Hands;
 using FR_PracticaFinal.Interfaces;
+using FR_PracticaFinal.Persons;
 using FR_PracticaFinal.Scenes;
 using Raylib_cs;
 
@@ -27,6 +28,9 @@ public class BoardUIState : IUIState
     
     private EffectCard _selectedCard;
     private Vector2 _selectedCardPos;
+    
+    private bool _ultimateActivated = false;
+    private float _ultimateTimer = 0f;
     
     private bool _selectingCardToDiscard = false;
 
@@ -54,6 +58,31 @@ public class BoardUIState : IUIState
         _specialHandHolder = Raylib.LoadTexture("specialHandHolder.png");
         boardScene.OnStateChange += OnStateChange;
         DiscardCard.OnDiscardCardActivated += () => _selectingCardToDiscard = true;
+        boardScene.Player.OnPlayerBlackjack += OnUltimateActivated;
+    }
+
+    private void OnUltimateActivated()
+    {
+        _ultimateActivated = true;
+        _ultimateTimer = 0f;
+    }
+
+    private void PlayUltimateAnimation()
+    {
+        if (!_ultimateActivated) return;
+    
+        _ultimateTimer += Raylib.GetFrameTime();
+        if (_ultimateTimer >= 2f)
+        {
+            _ultimateActivated = false;
+            return;
+        }
+    
+        Raylib.DrawRectangle(0, 0, Raylib.GetScreenWidth(), Raylib.GetScreenHeight(), new Color(255, 0, 0, 100));
+        string text = "ULTIMATE ACTIVATED";
+        int fontSize = 50;
+        int textWidth = Raylib.MeasureText(text, fontSize);
+        Raylib.DrawText(text, Raylib.GetScreenWidth() / 2 - textWidth / 2, Raylib.GetScreenHeight() / 2 - fontSize / 2, fontSize, Color.White);
     }
 
     private void OnStateChange(IBattleState state)
@@ -71,12 +100,11 @@ public class BoardUIState : IUIState
             throw new Exception("BoardUIState requires a BoardScene");
         }
         
-        ShowHand(boardScene.Player.Hand, new Vector2(0,400), 4, false,2f, true);
         ShowHand(boardScene.Dealer.Hand, new Vector2(0,100), 4, !boardScene.Dealer.RevealHiddenCard,1.8f, true);
         DrawButton(HitRect, "HIT");
         DrawButton(StandRect, "STAND");
         DrawDeck(new Vector2(900, 150), 0.1f, boardScene.Deck,1.5f);
-        DrawSpecialHand(new Vector2(100, 100), boardScene.Player.SpecialHand, 1.5f);
+        DrawSpecialHand(new Vector2(100, 70), boardScene.Player.SpecialHand, 1.5f);
         if (_hoveredCard != null)
         {
             DrawCardTooltip(_hoveredCard, _hoveredCardPos, 1.5f);
@@ -86,10 +114,11 @@ public class BoardUIState : IUIState
             DrawCardOptions(boardScene);
         }
         
-        Raylib.DrawText($"Player Lives: {boardScene.Player.Lives}", 500, 650, 30, Color.Black);
+        Raylib.DrawText($"Player Lives: {boardScene.Player.Lives}", 550, 650, 30, Color.Black);
         //Raylib.DrawText($"Current State: {boardScene.CurrentState}", 400, 100, 10, Color.Black);
-        Raylib.DrawText($"Dealer Lives: {boardScene.Dealer.Lives}", 500, 200, 30, Color.Black);
+        Raylib.DrawText($"Dealer Lives: {boardScene.Dealer.Lives}", 550, 40, 30, Color.Black);
         Raylib.DrawText($"Total Value: {boardScene.Player.Hand.TotalValue}", 630, 600, 20, Color.Black);
+        Raylib.DrawText($"Bust Limit:\n{Game.Instance.BustLimit}", 1100, 300, 20, Color.Black);
         if (!boardScene.Dealer.RevealHiddenCard && boardScene.Dealer.Hand.Cards.Count != 0)
         {
             int extra = 0;
@@ -103,15 +132,30 @@ public class BoardUIState : IUIState
             Raylib.DrawText($"Dealer Value: {boardScene.Dealer.Hand.TotalValue}", 630, 300, 20, Color.Black);
         
         CheckPlayerInputs(scene);
+        if (_selectingCardToDiscard)
+        {
+            string text = "Select a Card to Discard";
+            int textFontSize = 50;
+            int textWidth = Raylib.MeasureText(text, textFontSize);
+            int centerX = Raylib.GetScreenWidth() / 2;
+            DrawSelectionOverlay();
+            DrawTextWithOutline(text, centerX - textWidth/2, 200, textFontSize, 4, Color.Black, Color.White);
+        }
+        ShowHand(boardScene.Player.Hand, new Vector2(0,400), 4, false,2f, true, true);
+        
         if (boardScene.CurrentState is Draft draft)
         {
             DrawDraftState();
         }
+        
+        PlayUltimateAnimation();
     }
 
     #region General_Draws
     private void CheckPlayerInputs(IScene scene)
     {
+        if (_selectingCardToDiscard) return;
+        
         if (scene is not BoardScene boardScene)
         {
             throw new Exception("BoardUIState requires a BoardScene");
@@ -123,11 +167,13 @@ public class BoardUIState : IUIState
         if (Raylib.CheckCollisionPointRec(mousePos, HitRect))
         {
             OnPlayerHitClick?.Invoke(boardScene);
+            _selectedCard = null;
         }
 
         if (Raylib.CheckCollisionPointRec(mousePos, StandRect))
         {
             OnPlayerStandClick?.Invoke(boardScene);
+            _selectedCard = null;
         }
     }
     
@@ -145,7 +191,7 @@ public class BoardUIState : IUIState
         Raylib.DrawTexturePro(_backCard, sourceRect, destRect, Vector2.Zero, 0f, Color.White);
     }
 
-    private void ShowHand(Hand normalHand, Vector2 pos, int horizontalCardLimit, bool hideFirst, float scale = 1f, bool isCenter = false)
+    private void ShowHand(Hand normalHand, Vector2 pos, int horizontalCardLimit, bool hideFirst, float scale = 1f, bool isCenter = false, bool interactable = false)
     {
         int cardsCounter = 0;
         float offsetX = 36f;
@@ -153,10 +199,27 @@ public class BoardUIState : IUIState
         int counterX = 0;
         int counterY = 0;
         int limitCounter = 0;
-        float handCenterX = (Raylib.GetScreenWidth() / 2f) - ((56f - offsetX) * (horizontalCardLimit - 1) * scale) + 56f; ;
+        float handCenterX = (Raylib.GetScreenWidth() / 2f) - ((56f - offsetX) * (horizontalCardLimit - 1) * scale) + 56f;
         if (isCenter) pos.X = handCenterX;
-        foreach (var card in normalHand.Cards)
+        
+        Vector2 mousePos = Raylib.GetMousePosition();
+        
+        foreach (var card in normalHand.Cards.ToList())
         {
+            bool isLast = cardsCounter == normalHand.Cards.Count - 1;
+            float rectWidth = isLast ? 56 * scale : offsetX * scale;
+            Vector2 cardPos = new Vector2(pos.X + (offsetX * counterX), pos.Y + (offsetY * counterY));
+            Rectangle cardRect = new Rectangle(cardPos.X, cardPos.Y, rectWidth, 80 * scale);
+            
+            if (interactable && _selectingCardToDiscard && Raylib.IsMouseButtonPressed(MouseButton.Left))
+            {
+                if (Raylib.CheckCollisionPointRec(mousePos, cardRect))
+                {
+                    normalHand.RemoveCard(card);
+                    _selectingCardToDiscard = false;
+                }
+            }
+            
             if (hideFirst && cardsCounter == 0)
                 DrawCardBack(new Vector2(pos.X, pos.Y), scale);
             else
@@ -176,6 +239,11 @@ public class BoardUIState : IUIState
 
             cardsCounter++;
         }
+    }
+    
+    private void DrawSelectionOverlay()
+    {
+        Raylib.DrawRectangle(0, 0, Raylib.GetScreenWidth(), Raylib.GetScreenHeight(), new Color(40, 40, 40, 150));
     }
 
     private void DrawButton(Rectangle rect, string label)
@@ -317,6 +385,8 @@ public class BoardUIState : IUIState
         {
             if (boardScene.CurrentState is PlayerTurn)
             {
+                Console.WriteLine($"Cartas en mano: {boardScene.Player.SpecialHand.Cards.Count}");
+                Console.WriteLine($"Carta seleccionada: {_selectedCard.CardName}");
                 _selectedCard.ApplyEffect();
                 boardScene.Player.SpecialHand.UseCard(_selectedCard);
                 _selectedCard = null;   
@@ -384,6 +454,6 @@ public class BoardUIState : IUIState
         Raylib.UnloadTexture(_specialHandHolder);
         
         _currentDraft.OnDraft -= OnDraftingEnter;
-
+        _selectedCard = null;
     }
 }

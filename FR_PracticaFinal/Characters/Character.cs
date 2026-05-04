@@ -4,5 +4,6 @@ public abstract class Character
 {
     public int InitialLives { get; protected set; }
 
-    public abstract void Ultimate(Game game);
+    public abstract void Ultimate();
+    public abstract void PlayUltimateSound();
 }

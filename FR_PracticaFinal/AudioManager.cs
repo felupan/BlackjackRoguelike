@@ -26,6 +26,15 @@ public class AudioManager
             Raylib.PlaySound(CardSound);
         }
     }
+
+    public void PlaySound(Sound sound, float volume = 0.4f)
+    {
+        if (!Raylib.IsSoundPlaying(sound))
+        {
+            Raylib.SetSoundVolume(sound,volume);
+            Raylib.PlaySound(sound);
+        }
+    }
     
     public void Unload()
     {
