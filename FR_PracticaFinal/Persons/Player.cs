@@ -43,14 +43,16 @@ public class Player : Person, IPlayable
         OnPlayerStand?.Invoke();
     }
 
-    public bool CheckBlackjack()
+    public void CheckBlackjack()
     {
         if (Hand.TotalValue == 21 && Hand.Cards.Count == 2)
         {
             OnPlayerBlackjack?.Invoke();
-            Stand();
-            return true;
         }
-        return false;
+    }
+
+    public void DebugUltimate()
+    {
+        OnPlayerBlackjack?.Invoke();
     }
 }

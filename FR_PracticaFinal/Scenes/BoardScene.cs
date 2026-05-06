@@ -10,11 +10,11 @@ namespace FR_PracticaFinal.Scenes;
 public class BoardScene : IScene
 {
     public IBattleState CurrentState { get; private set; }
-    public BoardUIState CurrentDrawState { get; private set; }
+    public UIStates.BoardUI CurrentDrawState { get; private set; }
     public Player Player { get; private set; }
     public Dealer Dealer { get; private set; }
     public Deck Deck { get; private set; }
-    public event Action<IBattleState> OnStateChange;
+    public event Action<IBattleState, BoardScene> OnStateChange;
 
     public BoardScene(Player player, Dealer dealer)
     {
@@ -26,7 +26,7 @@ public class BoardScene : IScene
     public void Enter()
     {
         CurrentState = new Draft();
-        CurrentDrawState = new BoardUIState();
+        CurrentDrawState = new BoardUI();
         CurrentState.Enter(this);
         CurrentDrawState.Enter(this);
     }
@@ -42,7 +42,7 @@ public class BoardScene : IScene
         CurrentState?.Exit(this);
         CurrentState = newState;
         CurrentState.Enter(this);
-        OnStateChange?.Invoke(newState);
+        OnStateChange?.Invoke(newState, this);
     }
     
     public void Update()

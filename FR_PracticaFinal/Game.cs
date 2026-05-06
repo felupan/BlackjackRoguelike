@@ -57,7 +57,7 @@ public class Game
         Player = new Player(SelectedCharacter);
         Dealer = new Dealer();
         
-        //_currentScene = new BoardScene(Player, Dealer);
+        TextureManager.Instance.Load();
         CurrentScene = new BoardScene(Player,Dealer);
         CurrentScene.Enter();
         //subs eventos
@@ -69,6 +69,8 @@ public class Game
         //liberar texturas y más vainas
         AudioManager.Instance.Unload();
         Raylib.CloseAudioDevice();
+        
+        TextureManager.Instance.Unload();
     }
 
     public void SetScene(IScene newScene)

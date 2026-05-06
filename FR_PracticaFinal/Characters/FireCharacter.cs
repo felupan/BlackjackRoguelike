@@ -28,6 +28,6 @@ public class FireCharacter : Character
 
     public override void PlayUltimateSound()
     {
-        AudioManager.Instance.PlaySound(fireUltimate);
+        AudioManager.Instance.PlaySound(fireUltimate, 0.7f);
     }
 }

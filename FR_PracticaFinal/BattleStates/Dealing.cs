@@ -28,10 +28,7 @@ public class Dealing : IBattleState
             {
                 _cardsDealt = 0;
                 ctx.Player.Turn();
-                if (ctx.Player.CheckBlackjack())
-                    ctx.SetState(new DealerTurn());
-                else
-                    ctx.SetState(new PlayerTurn());
+                ctx.SetState(new PlayerTurn());
             }
         }
     }
