@@ -16,6 +16,7 @@ public class CardCollection<T>
     public virtual void AddCard(T card)
     {
         Cards.Add(card);
+        AudioManager.Instance.PlayCardSound();
     }
 
     public void RemoveCard(T card)

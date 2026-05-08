@@ -3,6 +3,7 @@ using FR_PracticaFinal.Characters;
 using FR_PracticaFinal.Interfaces;
 using FR_PracticaFinal.Managers;
 using FR_PracticaFinal.Persons;
+using FR_PracticaFinal.Persons.DealersStrategy;
 using FR_PracticaFinal.Scenes;
 using Raylib_cs;
 namespace FR_PracticaFinal;
@@ -56,7 +57,7 @@ public class Game
         
         SelectedCharacter = new FireCharacter();
         Player = new Player(SelectedCharacter);
-        Dealer = new Dealer();
+        Dealer = new Dealer(new NormalDealerStrategy());
         
         CurrentScene = new BoardScene(Player,Dealer);
         CurrentScene.Enter();

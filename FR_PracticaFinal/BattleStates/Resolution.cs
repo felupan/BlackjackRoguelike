@@ -6,62 +6,6 @@ namespace FR_PracticaFinal.BattleStates;
 
 public class Resolution : IBattleState
 {
-    private Person _deadPerson;
-
-    private bool CheckPlayerDeath(Person person, BoardScene ctx)
-    {
-        if (person.RemoveLives())
-        {
-            ctx.SetState(new BattleEnd(person));
-            return true;
-        }
-        return false;
-    }
-    
-    public void Update(BoardScene ctx)
-    {
-        if (!ctx.Dealer.RevealHiddenCard) ctx.Dealer.RevealHiddenCard = true;
-        
-        if (!ctx.Player.HasStand)
-        {
-            //dealer won
-            if (ctx.Player.HasShield)
-            {
-                ctx.SetState(new Draft());
-                return;
-            }
-            if (CheckPlayerDeath(ctx.Player, ctx)) return;
-            ctx.SetState(new Draft());
-            return;
-        }
-        
-        if (!ctx.Dealer.HasStand)
-        {
-            //player won
-            if (CheckPlayerDeath(ctx.Dealer, ctx)) return;
-            ctx.SetState(new Draft());
-            return;
-        }
-
-        if (ctx.Player.Hand.TotalValue > ctx.Dealer.Hand.TotalValue)
-        {
-            // comprobar si muere
-            if (CheckPlayerDeath(ctx.Dealer, ctx)) return;
-        }
-        else if (ctx.Player.Hand.TotalValue < ctx.Dealer.Hand.TotalValue)
-        {
-            // comprobar si muere
-            if (ctx.Player.HasShield)
-            {
-                ctx.SetState(new Draft());
-                return;
-            }
-            if (CheckPlayerDeath(ctx.Player, ctx)) return;
-        }
-        // empate
-        ctx.SetState(new Draft());
-    }
-
     public void Enter(BoardScene ctx)
     {
         
@@ -70,5 +14,43 @@ public class Resolution : IBattleState
     public void Exit(BoardScene ctx)
     {
         
+    }
+    
+    public void Update(BoardScene ctx)
+    {
+        if (!ctx.Dealer.RevealHiddenCard) ctx.Dealer.RevealHiddenCard = true;
+
+        bool playerWon = DetermineWinner(ctx);
+    
+        if (playerWon)
+        {
+            ctx.Dealer.Strategy.OnRoundLost(ctx);
+            if (CheckPlayerDeath(ctx.Dealer, ctx)) return;
+        }
+        else
+        {
+            ctx.Dealer.Strategy.OnRoundWon(ctx);
+            if (!ctx.Player.HasShield && CheckPlayerDeath(ctx.Player, ctx)) return;
+            ctx.Player.HasShield = false;
+        }
+    
+        ctx.SetState(new Draft());
+    }
+
+    private bool DetermineWinner(BoardScene ctx)
+    {
+        if (!ctx.Player.HasStand) return false;
+        if (!ctx.Dealer.HasStand) return true;
+        return ctx.Player.Hand.TotalValue > ctx.Dealer.Hand.TotalValue;
+    }
+    
+    private bool CheckPlayerDeath(Person person, BoardScene ctx)
+    {
+        if (person.RemoveLives())
+        {
+            ctx.SetState(new BattleEnd(person));
+            return true;
+        }
+        return false;
     }
 }

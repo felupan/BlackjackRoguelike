@@ -1,5 +1,6 @@
 ﻿using FR_PracticaFinal.Interfaces;
 using FR_PracticaFinal.Persons;
+using FR_PracticaFinal.Persons.DealersStrategy;
 using FR_PracticaFinal.Scenes;
 using Raylib_cs;
 
@@ -37,7 +38,7 @@ public class BattleEnd : IBattleState
                 
                 // cambiar dealer y reiniciar vidas al player
                 ctx.Player.Lives = ctx.Player.MaxLives;
-                Game.Instance.SetScene(new BoardScene(ctx.Player,new Dealer()));
+                Game.Instance.SetScene(new BoardScene(ctx.Player, DealerFactory.CreateRandom()));
             }
         }
     }
