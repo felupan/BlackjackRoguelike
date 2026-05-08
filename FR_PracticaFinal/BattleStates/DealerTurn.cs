@@ -10,9 +10,29 @@ public class DealerTurn : IBattleState
     private float _timer;
     private float _dealerDelay = 2f;
     private BoardScene _ctx;
+    private IModifier? modifier;
 
+    public void Enter(BoardScene ctx)
+    {
+        _ctx = ctx;
+        ctx.Dealer.OnDealerBust += HandleEnd;
+        ctx.Dealer.OnDealerStand += HandleEnd;
+        modifier = ctx.Player.Character.Modifier;
+        if (modifier != null && !modifier.IsExpired)
+        {
+            modifier.ApplyModifier(ctx);
+        }
+    }
+
+    public void Exit(BoardScene ctx)
+    {
+        ctx.Dealer.OnDealerBust -= HandleEnd;
+        ctx.Dealer.OnDealerStand -= HandleEnd;
+    }
+    
     public void Update(BoardScene ctx)
     {
+        if (modifier != null) modifier.Update(ctx);
         if (!ctx.Dealer.RevealHiddenCard)
         {
             ctx.Dealer.RevealHiddenCard = true;
@@ -26,19 +46,6 @@ public class DealerTurn : IBattleState
         
         _timer = 0;
         ctx.Dealer.Turn();
-    }
-
-    public void Enter(BoardScene ctx)
-    {
-        _ctx = ctx;
-        ctx.Dealer.OnDealerBust += HandleEnd;
-        ctx.Dealer.OnDealerStand += HandleEnd;
-    }
-
-    public void Exit(BoardScene ctx)
-    {
-        ctx.Dealer.OnDealerBust -= HandleEnd;
-        ctx.Dealer.OnDealerStand -= HandleEnd;
     }
 
     private void HandleEnd()

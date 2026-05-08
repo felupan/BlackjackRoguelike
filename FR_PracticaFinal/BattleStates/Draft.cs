@@ -2,6 +2,7 @@
 using FR_PracticaFinal.Enums;
 using FR_PracticaFinal.Interfaces;
 using FR_PracticaFinal.Scenes;
+using FR_PracticaFinal.UIStates.BoardUISubStates;
 using Raylib_cs;
 
 namespace FR_PracticaFinal.BattleStates;
@@ -13,14 +14,12 @@ public class Draft : IBattleState
     private bool _cardSelected;
     private bool _hasSentDraft;
     public List<EffectCardsType> SelectableEffectCardsTypes { get; private set; } = new List<EffectCardsType>();
-
-    public event Action<List<EffectCardsType>> OnDraft;
     
     public void Update(BoardScene ctx)
     {
         if (!_hasSentDraft)
         {
-            OnDraft?.Invoke(SelectableEffectCardsTypes);
+            DraftMediator.NotifyDraftAvailable(SelectableEffectCardsTypes);
             _hasSentDraft = true;
         }
         
@@ -37,6 +36,10 @@ public class Draft : IBattleState
         ctx.Dealer.ClearHand();
         ctx.Dealer.RevealHiddenCard = false;
         _hasSentDraft = false;
+        _cardSelected = false;
+        
+        DraftMediator.OnCardSelected += GetSelectedCard;
+        
         EffectCardsType[] allTypes = Enum.GetValues<EffectCardsType>();
         for (int i = 0; i < 3; i++)
         {
@@ -48,9 +51,6 @@ public class Draft : IBattleState
             
             SelectableEffectCardsTypes.Add(randomCardType);
         }
-
-        OnDraft?.Invoke(SelectableEffectCardsTypes);
-        ctx.CurrentDrawState.OnEffectCardSelectedDraft += GetSelectedCard;
     }
 
     private void GetSelectedCard(EffectCard card)
@@ -62,6 +62,6 @@ public class Draft : IBattleState
     public void Exit(BoardScene ctx)
     {
         _cardSelected = false;
-        ctx.CurrentDrawState.OnEffectCardSelectedDraft -= GetSelectedCard;
+        DraftMediator.OnCardSelected -= GetSelectedCard;
     }
 }

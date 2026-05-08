@@ -10,7 +10,7 @@ public class PlayerTurn : IBattleState
 {
     private Action _onBust;
     private Action _onBlackjack;
-    private Action _onEffectCard;
+    private Action<EffectCard> _onEffectCard;
     private bool blackjack;
     private float timer;
     
@@ -44,25 +44,19 @@ public class PlayerTurn : IBattleState
             ctx.Player.Character.Ultimate();
             blackjack = true;
         };
-        _onEffectCard = () =>
+        _onEffectCard = (card) =>
         {
-            if (ctx.Player.Hand.TotalValue > Game.Instance.BustLimit)
-            {
-                ctx.SetState(new Resolution());
-            }
-            else if (ctx.Player.Hand.TotalValue == Game.Instance.BustLimit)
-            {
-                ctx.SetState(new DealerTurn());
-            }
+            card.ApplyEffect();
+            ctx.Player.SpecialHand.RemoveCard(card);
+            ctx.Player.CheckHandValue();
         };
         
         boardUI.OnPlayerHitClick += PlayerHit;
         boardUI.OnPlayerStandClick += PlayerStand;
+        boardUI.OnEffectCardUsed += _onEffectCard;
         ctx.Player.OnPlayerBust += _onBust;
         ctx.Player.OnPlayerBlackjack += _onBlackjack;
-        boardUI.OnEffectCardUsed += _onEffectCard;
-        
-        ctx.Player.CheckBlackjack();
+        ctx.Player.BlackjackConditions();
     }
 
     public void Exit(Scenes.BoardScene ctx)

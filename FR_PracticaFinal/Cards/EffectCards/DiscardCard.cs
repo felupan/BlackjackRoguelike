@@ -10,7 +10,6 @@ public class DiscardCard : EffectCard
     
     public override void ApplyEffect()
     {
-        Game.Instance.IsWaitingForDiscard = true;
         OnDiscardCardActivated?.Invoke();
     }
 }

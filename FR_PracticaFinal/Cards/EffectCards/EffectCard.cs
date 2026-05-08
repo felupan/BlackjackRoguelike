@@ -9,7 +9,7 @@ public abstract class EffectCard
     public string Description { get; init; }
     public EffectCardsType Type { get; init; }
 
-    public EffectCard(string cardName, string description, EffectCardsType type)
+    protected EffectCard(string cardName, string description, EffectCardsType type)
     {
         CardName = cardName;
         Description = description;

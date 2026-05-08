@@ -1,6 +1,7 @@
 ﻿using System.Numerics;
 using FR_PracticaFinal.Characters;
 using FR_PracticaFinal.Interfaces;
+using FR_PracticaFinal.Managers;
 using FR_PracticaFinal.Persons;
 using FR_PracticaFinal.Scenes;
 using Raylib_cs;
@@ -17,7 +18,6 @@ public class Game
     private void Draw() => CurrentScene.Draw();
     
     public int BustLimit { get; set; }
-    public bool IsWaitingForDiscard { get; set; } = false;
     public  Player Player { get; private set; }
     public  Dealer Dealer { get; private set; }
     public Character SelectedCharacter { get; private set; }
@@ -52,12 +52,12 @@ public class Game
         Instance = this;
         Raylib.InitAudioDevice();
         _audioManager = new AudioManager();
+        TextureManager.Instance.Load();
         
         SelectedCharacter = new FireCharacter();
         Player = new Player(SelectedCharacter);
         Dealer = new Dealer();
         
-        TextureManager.Instance.Load();
         CurrentScene = new BoardScene(Player,Dealer);
         CurrentScene.Enter();
         //subs eventos

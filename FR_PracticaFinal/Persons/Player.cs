@@ -26,15 +26,7 @@ public class Player : Person, IPlayable
     public void Hit(Deck deck)
     {
         Hand.AddCard(deck.TakeCard());
-        if (Hand.TotalValue > Game.Instance.BustLimit)
-        {
-            OnPlayerBust?.Invoke();
-        }
-
-        if (Hand.TotalValue == Game.Instance.BustLimit && Hand.Cards.Count > 2)
-        {
-            Stand();
-        }
+        CheckHandValue();
     }
 
     public void Stand()
@@ -43,16 +35,28 @@ public class Player : Person, IPlayable
         OnPlayerStand?.Invoke();
     }
 
-    public void CheckBlackjack()
+    public void BlackjackConditions()
     {
-        if (Hand.TotalValue == 21 && Hand.Cards.Count == 2)
+        bool isLimit = Hand.TotalValue == Game.Instance.BustLimit;
+        bool hasTwoCards = Hand.Cards.Count == 2;
+        if (!isLimit || !hasTwoCards) return;
+        foreach (NormalCard card in Hand.Cards)
         {
-            OnPlayerBlackjack?.Invoke();
+            if (card.Rank is Card.Ranks.Jack || card.Rank is Card.Ranks.Queen || card.Rank is Card.Ranks.King)
+                OnPlayerBlackjack?.Invoke();
         }
     }
 
     public void DebugUltimate()
     {
         OnPlayerBlackjack?.Invoke();
+    }
+    
+    public void CheckHandValue()
+    {
+        if (Hand.TotalValue > Game.Instance.BustLimit)
+            OnPlayerBust?.Invoke();
+        else if (Hand.TotalValue == 21 && Hand.Cards.Count > 2)
+            OnPlayerStand?.Invoke();
     }
 }
