@@ -2,9 +2,9 @@
 
 namespace FR_PracticaFinal.Persons.DealersStrategy;
 
-public class DealerFactory
+public static class DealerFactory
 {
-    private static Random rng;
+    private static Random rng = new Random();
     private static IDealerStrategy[] strategies = 
     {
         new NormalDealerStrategy(),

@@ -8,7 +8,6 @@ public class SpecialHand : CardCollection<EffectCard>, IInteractable
 
     public void UseCard(EffectCard card)
     {
-        //Invoke event
         OnCardUsed?.Invoke(card);
         RemoveCard(card);
     }

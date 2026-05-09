@@ -9,6 +9,7 @@ public abstract class Character
     public IModifier? Modifier { get; protected set; }
     public Texture2D EffectPin { get; protected set; }
     public int CurrentRoundDuration { get; protected set; }
+    public int ModifierRoundDuration { get; protected set; }
     public abstract void Ultimate();
     public abstract void PlayUltimateSound();
 }

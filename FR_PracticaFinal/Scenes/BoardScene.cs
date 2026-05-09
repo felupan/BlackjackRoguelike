@@ -10,7 +10,7 @@ namespace FR_PracticaFinal.Scenes;
 public class BoardScene : IScene
 {
     public IBattleState CurrentState { get; private set; }
-    public UIStates.BoardUI CurrentDrawState { get; private set; }
+    public BoardUI CurrentDrawState { get; private set; }
     public Player Player { get; private set; }
     public Dealer Dealer { get; private set; }
     public Deck Deck { get; private set; }

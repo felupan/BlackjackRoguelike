@@ -17,7 +17,7 @@ public static class EffectCardsFactory
             EffectCardsType.Peek => new PeekCard(),
             EffectCardsType.Recovery => new RecoveryCard(),
             EffectCardsType.Shield => new ShieldCard(),
-            _ => throw new ArgumentOutOfRangeException(nameof(type), "Tipo de carta no reconocido")
+            _ => throw new ArgumentOutOfRangeException(nameof(type), "Type of card not found")
         };
     }
 }

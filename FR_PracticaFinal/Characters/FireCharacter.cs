@@ -10,8 +10,6 @@ namespace FR_PracticaFinal.Characters;
 
 public class FireCharacter : Character, IModifier
 {
-    private int effectRoundDuration = 2;
-    private Random rng = new Random();
     private Sound fireUltimate;
     private float timer;
     private bool activateTimer;
@@ -20,6 +18,7 @@ public class FireCharacter : Character, IModifier
     {
         InitialLives = 4;
         CurrentRoundDuration = 0;
+        ModifierRoundDuration = 2;
         Modifier = this;
         EffectPin = TextureManager.Instance.FireEffectPin;
         fireUltimate = Raylib.LoadSound("SFX/fireUltimateSound.ogg");
@@ -28,7 +27,7 @@ public class FireCharacter : Character, IModifier
     public override void Ultimate()
     {
         // Negate dealer hit for 2 rounds
-        CurrentRoundDuration += effectRoundDuration;
+        CurrentRoundDuration += ModifierRoundDuration;
         IsExpired = false;
         PlayUltimateSound();
     }

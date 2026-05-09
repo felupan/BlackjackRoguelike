@@ -17,8 +17,12 @@ public class Game
     public IScene CurrentScene { get; private set; }
     private void Update() => CurrentScene.Update();
     private void Draw() => CurrentScene.Draw();
+
+    public int BaseBustLimit { get; } = 21;
+    public int DealerBustModifier { get; set; }
+    public int CardBustModifier { get; set; }
+    public int BustLimit => BaseBustLimit + DealerBustModifier + CardBustModifier;
     
-    public int BustLimit { get; set; }
     public  Player Player { get; private set; }
     public  Dealer Dealer { get; private set; }
     public Character SelectedCharacter { get; private set; }
@@ -57,7 +61,7 @@ public class Game
         
         SelectedCharacter = new FireCharacter();
         Player = new Player(SelectedCharacter);
-        Dealer = new Dealer(new NormalDealerStrategy());
+        Dealer = new Dealer(new AggressiveDealerStrategy());
         
         CurrentScene = new BoardScene(Player,Dealer);
         CurrentScene.Enter();

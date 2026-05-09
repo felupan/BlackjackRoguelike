@@ -12,6 +12,7 @@ public class TextureManager
     public Texture2D BackgroundImage { get; private set; }
     public Texture2D CardSideDesc { get; private set; }
     public Texture2D FireEffectPin { get; private set; }
+    public Texture2D MysteriousEffectPin { get; private set; }
     public void Load()
     {
         Spritesheet = Raylib.LoadTexture("Sprites/cards_spritesheet.png");

@@ -5,6 +5,8 @@ namespace FR_PracticaFinal.Interfaces;
 
 public interface IDealerStrategy
 {
+    public string Name { get; }
+    public string Description { get; }
     bool ShouldDrawCard(Dealer dealer);
     void OnRoundWon(BoardScene ctx);
     void OnRoundLost(BoardScene ctx);

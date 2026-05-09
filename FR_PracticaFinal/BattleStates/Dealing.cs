@@ -11,7 +11,7 @@ public class Dealing : IBattleState
 
     public void Update(BoardScene ctx)
     {
-        Game.Instance.BustLimit = 21;
+        Game.Instance.CardBustModifier = 0;
         _timer += Raylib.GetFrameTime();
         if (_timer >= 1f && _cardsDealt < 4)
         {
@@ -27,7 +27,6 @@ public class Dealing : IBattleState
             if (_cardsDealt >= 4)
             {
                 _cardsDealt = 0;
-                ctx.Player.Turn();
                 ctx.SetState(new PlayerTurn());
             }
         }

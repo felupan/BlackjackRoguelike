@@ -10,6 +10,6 @@ public class LimitCard : EffectCard
     
     public override void ApplyEffect()
     {
-        Game.Instance.BustLimit += 4;
+        Game.Instance.CardBustModifier += 4;
     }
 }
