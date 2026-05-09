@@ -23,10 +23,9 @@ public class Game
     public int CardBustModifier { get; set; }
     public int BustLimit => BaseBustLimit + DealerBustModifier + CardBustModifier;
     
-    public  Player Player { get; private set; }
-    public  Dealer Dealer { get; private set; }
-    public Character SelectedCharacter { get; private set; }
-    public readonly Deck Deck = new Deck(1);
+    public Player Player { get; set; }
+    public Dealer Dealer { get; set; }
+    public Deck Deck { get; set; }
     private AudioManager _audioManager;
     public static Game Instance { get; private set; }
     
@@ -58,15 +57,12 @@ public class Game
         Raylib.InitAudioDevice();
         _audioManager = new AudioManager();
         TextureManager.Instance.Load();
-        
-        SelectedCharacter = new FireCharacter();
-        Player = new Player(SelectedCharacter);
-        Dealer = new Dealer(new AggressiveDealerStrategy());
-        
-        CurrentScene = new BoardScene(Player,Dealer);
+        Console.WriteLine("TextureManager cargado");
+        CurrentScene = new SelectCharacterScene();
+        Console.WriteLine("SelectCharacterScene creada");
         CurrentScene.Enter();
-        //subs eventos
-        Console.WriteLine($"CenterX: {screenCenter.X}, CenterY: {screenCenter.Y}");
+        Console.WriteLine("Enter llamado");
+        
     }
 
     private void Unload()
@@ -74,7 +70,6 @@ public class Game
         //liberar texturas y más vainas
         AudioManager.Instance.Unload();
         Raylib.CloseAudioDevice();
-        
         TextureManager.Instance.Unload();
     }
 

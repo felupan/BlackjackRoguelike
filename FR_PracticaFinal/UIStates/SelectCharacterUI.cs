@@ -1,0 +1,88 @@
+﻿using System.Numerics;
+using FR_PracticaFinal.Characters;
+using FR_PracticaFinal.Interfaces;
+using FR_PracticaFinal.Scenes;
+using Raylib_cs;
+
+namespace FR_PracticaFinal.UIStates;
+
+public class SelectCharacterUI : IUIState
+{
+    private SelectCharacterScene currentScene;
+    private Dictionary<int, float> _characterScales = new Dictionary<int, float>();
+    private Character[] _characters = CharacterFactory.AvailableCharacters;
+    
+    public event Action<Character> OnCharacterSelected;
+    
+    public void Draw(IScene scene)
+    {
+        DrawCharacterSelection();
+    }
+
+    public void Enter(IScene scene)
+    {
+        if (scene is not SelectCharacterScene selectCharacterScene)
+            throw new Exception("This scene requires a SelectCharacterScene");
+
+        currentScene = selectCharacterScene;
+        
+        for (int i = 0; i < _characters.Length; i++)
+            _characterScales[i] = 2.5f;
+    }
+
+    public void Exit(IScene scene)
+    {
+        
+    }
+
+    private void DrawCharacterSelection()
+    {
+        UIDrawer.DrawSelectionOverlay();
+        
+        string title = "Select your Character";
+        int titleFontSize = 40;
+        int titleWidth = Raylib.MeasureText(title, titleFontSize);
+        float centerX = Raylib.GetScreenWidth() / 2f - titleWidth / 2f;
+        UIDrawer.DrawTextWithOutline(title, (int)centerX, 100, titleFontSize, 4, Color.Black, Color.White);
+        
+        DrawCharacters();
+    }
+
+    private void DrawCharacters()
+    {
+        const float spacing = 300f;
+        const float spriteSize = 100f;
+        float centerX = Raylib.GetScreenWidth() / 2f;
+        float centerY = Raylib.GetScreenHeight() / 2f;
+        Vector2 mousePos = Raylib.GetMousePosition();
+        
+        for (int i = 0; i < _characters.Length; i++)
+        {
+            Character character = _characters[i];
+            float posX = centerX + (i - (_characters.Length / 2f - 0.5f)) * spacing;
+            float scaledSize = spriteSize * _characterScales[i];
+        
+            Rectangle cardRect = new Rectangle(
+                posX - scaledSize / 2f,
+                centerY - scaledSize / 2f,
+                scaledSize,
+                scaledSize
+            );
+            
+            bool isHovered = Raylib.CheckCollisionPointRec(mousePos, cardRect);
+            float targetScale = isHovered ? 2.8f : 2.5f;
+            _characterScales[i] = Raymath.Lerp(_characterScales[i], targetScale, Raylib.GetFrameTime() * 10f);
+            
+            // dibujar sprite del personaje
+            Rectangle source = new Rectangle(0, 0, character.Sprite.Width, character.Sprite.Height);
+            Raylib.DrawTexturePro(character.Sprite, source, cardRect, new Vector2(0, 0), 0f, Color.White);
+            
+            // nombre del personaje
+            int nameWidth = Raylib.MeasureText(character.Name, 25);
+            UIDrawer.DrawTextWithOutline(character.Name, (int)posX - nameWidth / 2, (int)centerY + 60, 25, 2, Color.Black, Color.White);
+            
+            if (isHovered && Raylib.IsMouseButtonPressed(MouseButton.Left))
+                OnCharacterSelected?.Invoke(character);
+        }
+    }
+}

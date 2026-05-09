@@ -16,11 +16,14 @@ public class FireCharacter : Character, IModifier
     public bool IsExpired { get; private set; } = true;
     public FireCharacter() : base()
     {
+        Name = "Fire Joker";
+        UltimateDesc = "Negate dealer hit for 2 rounds";
         InitialLives = 4;
         CurrentRoundDuration = 0;
         ModifierRoundDuration = 2;
         Modifier = this;
         EffectPin = TextureManager.Instance.FireEffectPin;
+        Sprite = TextureManager.Instance.FireCharSprite;
         fireUltimate = Raylib.LoadSound("SFX/fireUltimateSound.ogg");
     }
 

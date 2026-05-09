@@ -29,6 +29,9 @@ public class BoardScene : IScene
         CurrentDrawState = new BoardUI();
         CurrentState.Enter(this);
         CurrentDrawState.Enter(this);
+        Game.Instance.Player = Player;
+        Game.Instance.Dealer = Dealer;
+        Game.Instance.Deck = Deck;
     }
 
     public void Exit()
