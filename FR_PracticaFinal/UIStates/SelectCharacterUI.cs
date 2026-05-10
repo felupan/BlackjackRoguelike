@@ -1,6 +1,8 @@
 ﻿using System.Numerics;
+using System.Runtime.Intrinsics.X86;
 using FR_PracticaFinal.Characters;
 using FR_PracticaFinal.Interfaces;
+using FR_PracticaFinal.Managers;
 using FR_PracticaFinal.Scenes;
 using Raylib_cs;
 
@@ -8,6 +10,7 @@ namespace FR_PracticaFinal.UIStates;
 
 public class SelectCharacterUI : IUIState
 {
+    private const float baseScale = 2f;
     private SelectCharacterScene currentScene;
     private Dictionary<int, float> _characterScales = new Dictionary<int, float>();
     private Character[] _characters = CharacterFactory.AvailableCharacters;
@@ -16,6 +19,7 @@ public class SelectCharacterUI : IUIState
     
     public void Draw(IScene scene)
     {
+        Raylib.DrawTexture(TextureManager.Instance.BackgroundImage, 0, 3, Color.White);
         DrawCharacterSelection();
     }
 
@@ -27,7 +31,7 @@ public class SelectCharacterUI : IUIState
         currentScene = selectCharacterScene;
         
         for (int i = 0; i < _characters.Length; i++)
-            _characterScales[i] = 2.5f;
+            _characterScales[i] = baseScale;
     }
 
     public void Exit(IScene scene)
@@ -70,7 +74,7 @@ public class SelectCharacterUI : IUIState
             );
             
             bool isHovered = Raylib.CheckCollisionPointRec(mousePos, cardRect);
-            float targetScale = isHovered ? 2.8f : 2.5f;
+            float targetScale = isHovered ? baseScale + 0.3f : baseScale;
             _characterScales[i] = Raymath.Lerp(_characterScales[i], targetScale, Raylib.GetFrameTime() * 10f);
             
             // dibujar sprite del personaje
@@ -78,8 +82,14 @@ public class SelectCharacterUI : IUIState
             Raylib.DrawTexturePro(character.Sprite, source, cardRect, new Vector2(0, 0), 0f, Color.White);
             
             // nombre del personaje
-            int nameWidth = Raylib.MeasureText(character.Name, 25);
-            UIDrawer.DrawTextWithOutline(character.Name, (int)posX - nameWidth / 2, (int)centerY + 60, 25, 2, Color.Black, Color.White);
+            int nameWidth = Raylib.MeasureText(character.Name, 33);
+            UIDrawer.DrawTextWithOutline(character.Name, (int)posX - nameWidth / 2, (int)centerY + 60, 33, 2, Color.Black, Color.White);
+
+            if (isHovered)
+            {
+                int descWidth = Raylib.MeasureText(character.UltimateDesc, 25);
+                UIDrawer.DrawTextWithOutline(character.UltimateDesc, (int)posX - descWidth / 2, (int)centerY + 150, 25, 2, Color.Black, Color.White);
+            }
             
             if (isHovered && Raylib.IsMouseButtonPressed(MouseButton.Left))
                 OnCharacterSelected?.Invoke(character);

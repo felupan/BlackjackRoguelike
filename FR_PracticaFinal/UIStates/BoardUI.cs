@@ -32,7 +32,7 @@ public class BoardUI : IUIState
     private Vector2 selectedCardPos;
     
     private bool _selectingCardToDiscard = false;
-    private BoardScene _boardScene;
+    private BoardScene boardScene;
     public event Action<EffectCard> OnEffectCardUsed;
     public event Action<BoardScene> OnPlayerHitClick, OnPlayerStandClick;
     
@@ -42,7 +42,7 @@ public class BoardUI : IUIState
         {
             throw new Exception("BoardUIState requires a BoardScene");
         }
-        _boardScene = boardScene;
+        this.boardScene = boardScene;
         
         hitRect = new Rectangle(Raylib.GetScreenWidth() / 2f + 400f, 450, 80, 30);
         standRect = new Rectangle(Raylib.GetScreenWidth() / 2f + 400f, 500, 80, 30);
@@ -98,6 +98,8 @@ public class BoardUI : IUIState
         UIDrawer.DrawButton(standRect, "STAND", 20);
         UIDrawer.DrawDeck(new Vector2(900, 150), 0.1f, boardScene.Deck,1.5f);
         
+        DrawDealerInfo();
+        
         UIDrawer.DrawSpecialHand(new Vector2(100, 70), boardScene.Player.SpecialHand, specialHandPunchScales, specialHandPunchRotations, 1.5f);
         if (!UIDrawer.AnyCardHovered) hoveredCard = null;
         
@@ -105,25 +107,9 @@ public class BoardUI : IUIState
         if (selectedCard != null) UIDrawer.DrawCardOptions(selectedCard, selectedCardPos);
         
         UIDrawer.DrawTextWithOutline($"Player Lives: {boardScene.Player.Lives}", 1000, 650, 30,2, Color.Black, Color.White);
-        UIDrawer.DrawTextWithOutline($"Dealer Lives: {boardScene.Dealer.Lives}", 1000, 40, 30, 2, Color.Black, Color.White);
-        var modifier = boardScene.Player.Character.Modifier;
-        if (modifier != null && !modifier.IsExpired)
-        {
-            UIDrawer.ShowEffectPin(boardScene.Player.Character.EffectPin, new Vector2(1000,80), boardScene,0.5f);
-        }
+        
         UIDrawer.DrawTextWithOutline($"Total Value: {boardScene.Player.Hand.TotalValue}", 630, 600, 20, 2, Color.Black, Color.White);
         UIDrawer.DrawTextWithOutline($"Bust Limit:\n{Game.Instance.BustLimit}", 1100, 300, 20, 2, Color.Black, Color.White);
-        if (!boardScene.Dealer.RevealHiddenCard && boardScene.Dealer.Hand.Cards.Count != 0)
-        {
-            int extra = 0;
-            if (boardScene.Dealer.Hand.Cards[0].Rank == Card.Ranks.As)
-            {
-                extra = 10;
-            }
-            UIDrawer.DrawTextWithOutline($"Dealer Value: {boardScene.Dealer.Hand.TotalValue - boardScene.Dealer.Hand.Cards[0].NumericalValue - extra}", 630, 300, 20, 2, Color.Black, Color.White);
-        }
-        else 
-            UIDrawer.DrawTextWithOutline($"Dealer Value: {boardScene.Dealer.Hand.TotalValue}", 630, 300, 20, 2, Color.Black, Color.White);
         
         CheckPlayerInputs(scene);
         
@@ -187,5 +173,33 @@ public class BoardUI : IUIState
     {
         OnEffectCardUsed?.Invoke(selectedCard);
         selectedCard = null;
+    }
+
+    private void DrawDealerInfo()
+    {
+        int leftCornerX = 1000;
+        int livesY = 40;
+        UIDrawer.DrawTextWithOutline($"Dealer Lives: {boardScene.Dealer.Lives}", leftCornerX, livesY, 30, 2, Color.Black, Color.White);
+        UIDrawer.DrawTextWithOutline($"Type: {boardScene.Dealer.Strategy.Name}", leftCornerX, livesY + 30, 20, 2, Color.Black, Color.Yellow);
+        
+        
+        var modifier = boardScene.Player.Character.Modifier;
+        if (modifier != null && !modifier.IsExpired)
+        {
+            UIDrawer.ShowEffectPin(boardScene.Player.Character.EffectPin, new Vector2(leftCornerX,livesY + 70), boardScene,0.5f);
+        }
+        
+        if (!boardScene.Dealer.RevealHiddenCard && boardScene.Dealer.Hand.Cards.Count != 0)
+        {
+            int extra = 0;
+            if (boardScene.Dealer.Hand.Cards[0].Rank == Card.Ranks.As)
+            {
+                extra = 10;
+            }
+            UIDrawer.DrawTextWithOutline($"Dealer Value: {boardScene.Dealer.Hand.TotalValue - boardScene.Dealer.Hand.Cards[0].NumericalValue - extra}", 630, 300, 20, 2, Color.Black, Color.White);
+        }
+        else 
+            UIDrawer.DrawTextWithOutline($"Dealer Value: {boardScene.Dealer.Hand.TotalValue}", 630, 300, 20, 2, Color.Black, Color.White);
+
     }
 }

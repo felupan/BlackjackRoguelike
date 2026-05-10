@@ -14,7 +14,7 @@ public class PlayerTurn : IBattleState
     private bool blackjack;
     private float timer;
     
-    public void Update(Scenes.BoardScene ctx)
+    public void Update(BoardScene ctx)
     {
         if (Raylib.IsKeyPressed(KeyboardKey.P))
         {
@@ -59,7 +59,7 @@ public class PlayerTurn : IBattleState
         ctx.Player.BlackjackConditions();
     }
 
-    public void Exit(Scenes.BoardScene ctx)
+    public void Exit(BoardScene ctx)
     {
         if (ctx.CurrentDrawState is not BoardUI boardUI)
         {
