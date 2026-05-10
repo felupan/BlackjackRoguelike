@@ -99,38 +99,12 @@ public class BoardUI : IUIState
         UIDrawer.DrawDeck(new Vector2(900, 150), 0.1f, boardScene.Deck,1.5f);
         
         DrawDealerInfo();
+        DrawPlayerInfo();
         
-        UIDrawer.DrawSpecialHand(new Vector2(100, 70), boardScene.Player.SpecialHand, specialHandPunchScales, specialHandPunchRotations, 1.5f);
-        if (!UIDrawer.AnyCardHovered) hoveredCard = null;
-        
-        if (hoveredCard != null) UIDrawer.DrawCardTooltip(hoveredCard, hoveredCardPos, 1.5f);
-        if (selectedCard != null) UIDrawer.DrawCardOptions(selectedCard, selectedCardPos);
-        
-        UIDrawer.DrawTextWithOutline($"Player Lives: {boardScene.Player.Lives}", 1000, 650, 30,2, Color.Black, Color.White);
-        
-        UIDrawer.DrawTextWithOutline($"Total Value: {boardScene.Player.Hand.TotalValue}", 630, 600, 20, 2, Color.Black, Color.White);
         UIDrawer.DrawTextWithOutline($"Bust Limit:\n{Game.Instance.BustLimit}", 1100, 300, 20, 2, Color.Black, Color.White);
         
         CheckPlayerInputs(scene);
         
-        if (_selectingCardToDiscard)
-        {
-            string text = "Select a Card to Discard";
-            int textFontSize = 50;
-            int textWidth = Raylib.MeasureText(text, textFontSize);
-            int centerX = Raylib.GetScreenWidth() / 2;
-            UIDrawer.DrawSelectionOverlay();
-            UIDrawer.DrawTextWithOutline(text, centerX - textWidth/2, 200, textFontSize, 4, Color.Black, Color.White);
-        }
-        UIDrawer.ShowHand(boardScene.Player.Hand, new Vector2(0,400), 4, false,2f, true,
-            card =>
-            {
-                if (_selectingCardToDiscard)
-                {
-                    boardScene.Player.Hand.RemoveCard(card);
-                    _selectingCardToDiscard = false;
-                }
-            });
         CurrentSubState?.Draw(boardScene);
     }
     
@@ -138,7 +112,7 @@ public class BoardUI : IUIState
     {
         if (!PlayerInputsActive) return;
         
-        if (scene is not Scenes.BoardScene boardScene)
+        if (scene is not BoardScene boardScene)
         {
             throw new Exception("BoardUIState requires a BoardScene");
         }
@@ -201,5 +175,40 @@ public class BoardUI : IUIState
         else 
             UIDrawer.DrawTextWithOutline($"Dealer Value: {boardScene.Dealer.Hand.TotalValue}", 630, 300, 20, 2, Color.Black, Color.White);
 
+    }
+
+    private void DrawPlayerInfo()
+    {
+        UIDrawer.DrawSpecialHand(new Vector2(100, 70), boardScene.Player.SpecialHand, specialHandPunchScales, specialHandPunchRotations, 1.5f);
+        if (!UIDrawer.AnyCardHovered) hoveredCard = null;
+        
+        if (hoveredCard != null) UIDrawer.DrawCardTooltip(hoveredCard, hoveredCardPos, 1.5f);
+        if (selectedCard != null) UIDrawer.DrawCardOptions(selectedCard, selectedCardPos);
+
+        int leftCornerX = 1000;
+        int livesY = 650;
+        UIDrawer.DrawTextWithOutline($"Player Lives: {boardScene.Player.Lives}", leftCornerX, livesY, 30,2, Color.Black, Color.White);
+        UIDrawer.DrawTextWithOutline($"{boardScene.Player.Character.Name}", leftCornerX, livesY - 30, 20,2, Color.Black, Color.SkyBlue);
+        
+        UIDrawer.DrawTextWithOutline($"Total Value: {boardScene.Player.Hand.TotalValue}", 630, 600, 20, 2, Color.Black, Color.White);
+        
+        if (_selectingCardToDiscard)
+        {
+            string text = "Select a Card to Discard";
+            int textFontSize = 50;
+            int textWidth = Raylib.MeasureText(text, textFontSize);
+            int centerX = Raylib.GetScreenWidth() / 2;
+            UIDrawer.DrawSelectionOverlay();
+            UIDrawer.DrawTextWithOutline(text, centerX - textWidth/2, 200, textFontSize, 4, Color.Black, Color.White);
+        }
+        UIDrawer.ShowHand(boardScene.Player.Hand, new Vector2(0,400), 4, false,2f, true,
+            card =>
+            {
+                if (_selectingCardToDiscard)
+                {
+                    boardScene.Player.Hand.RemoveCard(card);
+                    _selectingCardToDiscard = false;
+                }
+            });
     }
 }
