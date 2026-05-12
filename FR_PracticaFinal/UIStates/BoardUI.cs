@@ -154,7 +154,7 @@ public class BoardUI : IUIState
         int leftCornerX = 1000;
         int livesY = 40;
         UIDrawer.DrawTextWithOutline($"Dealer Lives: {boardScene.Dealer.Lives}", leftCornerX, livesY, 30, 2, Color.Black, Color.White);
-        UIDrawer.DrawTextWithOutline($"Type: {boardScene.Dealer.Strategy.Name}", leftCornerX, livesY + 30, 20, 2, Color.Black, Color.Yellow);
+        UIDrawer.DrawTextWithOutline($"{boardScene.Dealer.Strategy.Name}", leftCornerX, livesY + 30, 20, 2, Color.Black, Color.Yellow);
         
         
         var modifier = boardScene.Player.Character.Modifier;

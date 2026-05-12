@@ -40,6 +40,7 @@ public class Game
         {
             Update();
             Draw();
+            AudioManager.Instance.Update();
         }
         
         Unload();
@@ -57,12 +58,9 @@ public class Game
         Raylib.InitAudioDevice();
         _audioManager = new AudioManager();
         TextureManager.Instance.Load();
-        Console.WriteLine("TextureManager cargado");
-        CurrentScene = new SelectCharacterScene();
-        Console.WriteLine("SelectCharacterScene creada");
+        AudioManager.Instance.PlayGameMusic();
+        CurrentScene = new MainMenu();
         CurrentScene.Enter();
-        Console.WriteLine("Enter llamado");
-        
     }
 
     private void Unload()

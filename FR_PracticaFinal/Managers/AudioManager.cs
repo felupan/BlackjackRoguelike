@@ -6,6 +6,7 @@ namespace FR_PracticaFinal;
 public class AudioManager
 {
     private Sound CardSound { get; set; }
+    private Music gameMusic;
     public static AudioManager Instance { get; private set; }
     
     public AudioManager()
@@ -16,6 +17,7 @@ public class AudioManager
         }
         Instance = this;
         CardSound = Raylib.LoadSound("card_deal.ogg");
+        gameMusic = Raylib.LoadMusicStream("Music/gameMusic.ogg");
     }
 
     public void PlayCardSound(float volume = 0.4f)
@@ -39,5 +41,18 @@ public class AudioManager
     public void Unload()
     {
         Raylib.UnloadSound(CardSound);
+        Raylib.UnloadMusicStream(gameMusic);
+    }
+
+    public void PlayGameMusic()
+    {
+        Raylib.SetMusicVolume(gameMusic, 0.3f);
+        Raylib.PlayMusicStream(gameMusic);
+    }
+
+    public void Update()
+    {
+        if (Raylib.IsMusicStreamPlaying(gameMusic))
+            Raylib.UpdateMusicStream(gameMusic);
     }
 }

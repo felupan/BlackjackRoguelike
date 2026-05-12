@@ -13,7 +13,7 @@ public class SelectCharacterUI : IUIState
     private const float baseScale = 2f;
     private SelectCharacterScene currentScene;
     private Dictionary<int, float> _characterScales = new Dictionary<int, float>();
-    private Character[] _characters = CharacterFactory.AvailableCharacters;
+    private Character[] characters = CharacterFactory.AvailableCharacters;
     
     public event Action<Character> OnCharacterSelected;
     
@@ -30,7 +30,7 @@ public class SelectCharacterUI : IUIState
 
         currentScene = selectCharacterScene;
         
-        for (int i = 0; i < _characters.Length; i++)
+        for (int i = 0; i < characters.Length; i++)
             _characterScales[i] = baseScale;
     }
 
@@ -60,10 +60,10 @@ public class SelectCharacterUI : IUIState
         float centerY = Raylib.GetScreenHeight() / 2f;
         Vector2 mousePos = Raylib.GetMousePosition();
         
-        for (int i = 0; i < _characters.Length; i++)
+        for (int i = 0; i < characters.Length; i++)
         {
-            Character character = _characters[i];
-            float posX = centerX + (i - (_characters.Length / 2f - 0.5f)) * spacing;
+            Character character = characters[i];
+            float posX = centerX + (i - (characters.Length / 2f - 0.5f)) * spacing;
             float scaledSize = spriteSize * _characterScales[i];
         
             Rectangle cardRect = new Rectangle(

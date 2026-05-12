@@ -28,7 +28,6 @@ public class SelectCharacterScene : IScene
     public void Enter()
     {
         ui = new SelectCharacterUI();
-        Console.WriteLine("He entrado a SelectCharacter");
         ui.Enter(this);
         ui.OnCharacterSelected += OnCharacterSelected;
     }
