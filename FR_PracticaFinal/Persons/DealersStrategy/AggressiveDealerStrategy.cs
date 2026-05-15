@@ -6,7 +6,7 @@ namespace FR_PracticaFinal.Persons.DealersStrategy;
 public class AggressiveDealerStrategy : IDealerStrategy
 {
     public string Name { get; private set; } = "Aggressive Dealer";
-    public string Description { get; private set; } = "Everytime he wins, decrease the bust limit by one. Resets if he lose";
+    public string Description { get; private set; } = "Everytime he wins, decrease the bust limit\nby one. Resets if he lose";
     private int bustLimitReduction;
     public bool ShouldDrawCard(Dealer dealer) => dealer.Hand.TotalValue < (19 - bustLimitReduction);
 

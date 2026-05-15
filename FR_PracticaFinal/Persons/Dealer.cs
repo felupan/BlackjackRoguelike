@@ -1,4 +1,5 @@
 ﻿using FR_PracticaFinal.BattleStates;
+using FR_PracticaFinal.Characters;
 using FR_PracticaFinal.Interfaces;
 using FR_PracticaFinal.Scenes;
 

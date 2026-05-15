@@ -101,11 +101,15 @@ public static class UIDrawer
 
     public static void DrawDeck(Vector2 pos, float cardsOffset, Deck deck, float scale = 1.2f)
     {
+        int maxDeckCount = 52 * deck.NumberOfDecks;
+        int cardsCounter = 0;
         for (int i = 0; i < deck.Count; i++)
         {
             Vector2 nextCardPos = new Vector2(pos.X + cardsOffset * i, pos.Y + cardsOffset * i);
             DrawCardBack(nextCardPos, scale);
+            cardsCounter++;
         }
+        DrawTextWithOutline($"{cardsCounter}/{maxDeckCount}", (int)pos.X, (int)pos.Y -20, 20, 2, Color.Black, Color.White);
     }
     
     public static void DrawEffectCard(EffectCardsType card, Vector2 pos, float scale, float rotation)

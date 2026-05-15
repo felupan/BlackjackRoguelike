@@ -17,8 +17,6 @@ public class BattleEnd : IBattleState
     }
     public void Update(BoardScene ctx)
     {
-        // change dealer or player defeated
-        
         _dealerTimer += Raylib.GetFrameTime();
     
         if (_dealerTimer >= 3f) // 3 segundos
@@ -38,7 +36,8 @@ public class BattleEnd : IBattleState
                 
                 // cambiar dealer y reiniciar vidas al player
                 ctx.Player.Lives = ctx.Player.MaxLives;
-                Game.Instance.SetScene(new BoardScene(ctx.Player, DealerFactory.CreateRandom()));
+                Game.Instance.GameScore++;
+                Game.Instance.SetScene(new NewDealer(DealerFactory.CreateRandom(), ctx.Player.Character));
             }
         }
     }

@@ -1,4 +1,5 @@
-﻿using System.Numerics;
+﻿using System.Net.Mime;
+using System.Numerics;
 using FR_PracticaFinal.Interfaces;
 using FR_PracticaFinal.Managers;
 using FR_PracticaFinal.Scenes;
@@ -39,10 +40,10 @@ public class MainMenuUI : IUIState
     {
         Raylib.BeginDrawing();
         Raylib.ClearBackground(Color.Black);
-        //Raylib.DrawTexture(background, 0, 0, Color.White);
         MovingBackground();
         DrawTitle();
         PlayButton();
+        ExitButton();
         Raylib.EndDrawing();
     }
 
@@ -69,7 +70,7 @@ public class MainMenuUI : IUIState
         int width = 300;
         int height = 80;
         int centerX = Raylib.GetScreenWidth() / 2 - width / 2;
-        Rectangle playRect = new Rectangle(centerX, 350, width, height);
+        Rectangle playRect = new Rectangle(centerX, 300, width, height);
         UIDrawer.DrawButton(playRect, "PLAY",60);
 
         Vector2 mousePos = Raylib.GetMousePosition();
@@ -77,6 +78,22 @@ public class MainMenuUI : IUIState
         if (Raylib.CheckCollisionPointRec(mousePos, playRect) && Raylib.IsMouseButtonPressed(MouseButton.Left))
         {
             Game.Instance.SetScene(new SelectCharacterScene());
+        }
+    }
+
+    private void ExitButton()
+    {
+        int width = 300;
+        int height = 80;
+        int centerX = Raylib.GetScreenWidth() / 2 - width / 2;
+        Rectangle playRect = new Rectangle(centerX, 400, width, height);
+        UIDrawer.DrawButton(playRect, "EXIT",60);
+
+        Vector2 mousePos = Raylib.GetMousePosition();
+
+        if (Raylib.CheckCollisionPointRec(mousePos, playRect) && Raylib.IsMouseButtonPressed(MouseButton.Left))
+        {
+            Environment.Exit(0);
         }
     }
     

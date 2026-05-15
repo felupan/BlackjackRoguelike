@@ -85,6 +85,8 @@ public class SelectCharacterUI : IUIState
             int nameWidth = Raylib.MeasureText(character.Name, 33);
             UIDrawer.DrawTextWithOutline(character.Name, (int)posX - nameWidth / 2, (int)centerY + 60, 33, 2, Color.Black, Color.White);
 
+            string health = $"HP: {character.InitialLives}";
+            UIDrawer.DrawTextWithOutline(health, (int)posX - Raylib.MeasureText(health, 25) / 2, (int)centerY + 90, 25, 2, Color.Black, Color.SkyBlue);
             if (isHovered)
             {
                 int descWidth = Raylib.MeasureText(character.UltimateDesc, 25);

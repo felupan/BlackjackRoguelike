@@ -1,4 +1,5 @@
 ﻿using FR_PracticaFinal.Interfaces;
+using FR_PracticaFinal.Managers;
 using FR_PracticaFinal.Scenes;
 using Raylib_cs;
 
@@ -10,8 +11,9 @@ public class GameOverUI : IUIState
     {
         if (scene is not GameOverScene goScene)
             throw new Exception("GameOverUI requires a GameOverScene");
-        
-        Raylib.DrawText("YOU LOSE!", Game.ScreenWidth/2 - 250, Game.ScreenHeight/2 - 50, 100, Color.Red);
+        Raylib.DrawTexture(TextureManager.Instance.BackgroundImage, 0, 3, Color.White);
+        UIDrawer.DrawSelectionOverlay();
+        DrawStats();
     }
 
     public void Enter(IScene scene)
@@ -22,5 +24,16 @@ public class GameOverUI : IUIState
     public void Exit(IScene scene)
     {
         
+    }
+
+    private void DrawStats()
+    {
+        string title = "You Lose!";
+        int titleSize = 70;
+        int centerX = Raylib.GetScreenWidth() / 2;
+        UIDrawer.DrawTextWithOutline(title, centerX - Raylib.MeasureText(title, titleSize) / 2, 200, titleSize, 2, Color.Black, Color.Red);
+
+        string score = $"Ante: {Game.Instance.GameScore}";
+        UIDrawer.DrawTextWithOutline(score, centerX - Raylib.MeasureText(score, 40) / 2, 300, 40, 2, Color.Black, Color.Yellow);
     }
 }

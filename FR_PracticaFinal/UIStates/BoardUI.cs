@@ -102,7 +102,7 @@ public class BoardUI : IUIState
         DrawPlayerInfo();
         
         UIDrawer.DrawTextWithOutline($"Bust Limit:\n{Game.Instance.BustLimit}", 1100, 300, 20, 2, Color.Black, Color.White);
-        
+        UIDrawer.DrawTextWithOutline($"Ante: {Game.Instance.GameScore}", 1100, 350, 20, 2, Color.Black, Color.Yellow);
         CheckPlayerInputs(scene);
         
         CurrentSubState?.Draw(boardScene);

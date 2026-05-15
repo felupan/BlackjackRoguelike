@@ -22,7 +22,7 @@ public class Game
     public int DealerBustModifier { get; set; }
     public int CardBustModifier { get; set; }
     public int BustLimit => BaseBustLimit + DealerBustModifier + CardBustModifier;
-    
+    public int GameScore { get; set; }
     public Player Player { get; set; }
     public Dealer Dealer { get; set; }
     public Deck Deck { get; set; }

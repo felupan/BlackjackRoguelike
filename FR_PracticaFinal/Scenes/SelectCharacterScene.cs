@@ -41,6 +41,6 @@ public class SelectCharacterScene : IScene
     private void OnCharacterSelected(Character character)
     {
         SelectedCharacter = character;
-        Game.Instance.SetScene(new BoardScene(new Player(character), new Dealer(new NormalDealerStrategy())));
+        Game.Instance.SetScene(new NewDealer(new Dealer(new NormalDealerStrategy()), SelectedCharacter));
     }
 }

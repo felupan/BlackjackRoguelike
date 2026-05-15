@@ -8,7 +8,7 @@ public class Deck
     private List<NormalCard> discardPile = new List<NormalCard>();
 
     private int _numberOfDecks;
-    private int NumberOfDecks
+    public int NumberOfDecks
     {
         get => _numberOfDecks;
         init

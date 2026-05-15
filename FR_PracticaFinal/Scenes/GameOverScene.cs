@@ -19,6 +19,7 @@ public class GameOverScene : IScene
 
     public void Exit()
     {
+        Game.Instance.GameScore = 0;
         CurrentDrawState.Exit(this);
     }
 
@@ -26,9 +27,9 @@ public class GameOverScene : IScene
     {
         _timer += Raylib.GetFrameTime();
 
-        if (_timer >= 3f)
+        if (_timer >= 6f)
         {
-            //Game.Instance.SetScene(new BoardScene(new Player(Game.Instance.SelectedCharacter), new Dealer(new NormalDealerStrategy())));
+            Game.Instance.SetScene(new MainMenu());
         }
     }
 
