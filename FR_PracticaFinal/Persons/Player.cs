@@ -8,7 +8,6 @@ public class Player : Person, IPlayable
     public SpecialHand SpecialHand { get; private set; } = new();
     public bool HasShield { get; set; } = false;
     public Character Character { get; private set; }
-    public event Action? OnPlayerStand;
     public event Action OnPlayerBust;
     public event Action OnPlayerBlackjack;
 
@@ -32,7 +31,6 @@ public class Player : Person, IPlayable
     public void Stand()
     {
         HasStand = true;
-        OnPlayerStand?.Invoke();
     }
 
     public void BlackjackConditions()
@@ -57,6 +55,6 @@ public class Player : Person, IPlayable
         if (Hand.TotalValue > Game.Instance.BustLimit)
             OnPlayerBust?.Invoke();
         else if (Hand.TotalValue == 21 && Hand.Cards.Count > 2)
-            OnPlayerStand?.Invoke();
+            HasStand = true;
     }
 }
